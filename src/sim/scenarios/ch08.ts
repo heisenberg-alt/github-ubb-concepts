@@ -16,7 +16,7 @@ export function scenarioCh08(): SimState {
       ],
       costCenters: [
         {id: 'cc-engineering', name: 'Engineering', orgIds: ['org-platform', 'org-storefront']},
-        {id: 'cc-data', name: 'Data & Analytics', orgIds: ['org-analytics']},
+        {id: 'cc-data', name: 'Data & Analytics', orgIds: ['org-analytics'], spendingLimitExcluded: true},
         {id: 'cc-marketing', name: 'Marketing-tech', orgIds: ['org-growth']},
       ],
       users: [

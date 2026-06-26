@@ -68,6 +68,8 @@ export interface CostCenter {
   id: string;
   name: string;
   orgIds: string[];
+  /** Excluded from the enterprise spending limit (R&D / sandbox carve-outs). */
+  spendingLimitExcluded?: boolean;
 }
 
 export interface User {

@@ -489,6 +489,225 @@
   margin: 0 0 8px;
 }
 
+/* ============================================================
+ * Billing pages — toolbar, filters, KPIs, kebab, cards
+ * (replicas of the real /billing/budgets, /cost-centers, /usage)
+ * ============================================================ */
+
+/* Toolbar with title on the left, filter + button on the right */
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.toolbarLeft {
+  flex: 1;
+  min-width: 200px;
+}
+.toolbarActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Inline filter pill (e.g. "Scope: All") */
+.filterPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--ghu-border-default);
+  border-radius: var(--ghu-radius-sm);
+  background: var(--ghu-canvas-default);
+  font-size: 13px;
+  color: var(--ghu-fg-default);
+  cursor: pointer;
+}
+.filterPill:hover {
+  background: var(--ghu-canvas-subtle);
+}
+.filterPill select {
+  border: 0 !important;
+  background: transparent !important;
+  padding: 0 !important;
+  font-size: 13px !important;
+  color: var(--ghu-fg-default) !important;
+  cursor: pointer;
+  width: auto !important;
+}
+
+/* Group divider label in budget list ("Enterprise scope", "Organization scope", etc.) */
+.groupLabel {
+  margin: 20px 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ghu-fg-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.groupLabel:first-of-type {
+  margin-top: 4px;
+}
+
+/* Kebab dropdown (3-dot vertical action menu) */
+.kebab {
+  position: relative;
+  display: inline-block;
+}
+.kebabBtn {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--ghu-radius-sm);
+  padding: 2px 6px;
+  cursor: pointer;
+  color: var(--ghu-fg-muted);
+  font-size: 16px;
+  line-height: 1;
+}
+.kebabBtn:hover {
+  background: var(--ghu-canvas-subtle);
+  border-color: var(--ghu-border-muted);
+  color: var(--ghu-fg-default);
+}
+.kebabMenu {
+  position: absolute;
+  top: 28px;
+  right: 0;
+  min-width: 160px;
+  background: var(--ghu-canvas-default);
+  border: 1px solid var(--ghu-border-default);
+  border-radius: var(--ghu-radius-md);
+  box-shadow: 0 8px 24px rgba(31, 35, 40, 0.18);
+  padding: 4px;
+  z-index: 10;
+}
+.kebabItem {
+  display: block;
+  width: 100%;
+  padding: 6px 10px;
+  background: transparent;
+  border: 0;
+  text-align: left;
+  font: inherit;
+  color: var(--ghu-fg-default);
+  border-radius: var(--ghu-radius-sm);
+  cursor: pointer;
+}
+.kebabItem:hover {
+  background: var(--ghu-canvas-subtle);
+}
+.kebabItemDanger {
+  color: var(--ghu-danger-fg);
+}
+.kebabItemDanger:hover {
+  background: var(--ghd-danger-bg);
+}
+
+/* Settings-style card (e.g. "Included usage alerts" panel) */
+.settingsCard {
+  margin-top: 24px;
+  border: 1px solid var(--ghu-border-default);
+  border-radius: var(--ghu-radius-md);
+  background: var(--ghu-canvas-default);
+  padding: 16px;
+}
+.settingsCardTitle {
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.settingsCardBody {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: var(--ghu-fg-muted);
+}
+
+/* KPI strip — 3-up cards on the Usage page */
+.kpiStrip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin: 12px 0 16px;
+}
+.kpi {
+  padding: 14px 16px;
+  border: 1px solid var(--ghu-border-default);
+  border-radius: var(--ghu-radius-md);
+  background: var(--ghu-canvas-default);
+}
+.kpiLabel {
+  font-size: 12px;
+  color: var(--ghu-fg-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin: 0 0 4px;
+}
+.kpiValue {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--ghu-fg-default);
+  margin: 0;
+  line-height: 1.2;
+}
+.kpiDelta {
+  font-size: 12px;
+  color: var(--ghu-fg-muted);
+  margin-top: 4px;
+}
+
+/* Cost center cards */
+.ccCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--ghu-border-default);
+  border-radius: var(--ghu-radius-md);
+  background: var(--ghu-canvas-default);
+  margin-bottom: 8px;
+}
+.ccCardHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ccCardTitle {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0 0 2px;
+}
+.ccCardCounts {
+  font-size: 13px;
+  color: var(--ghu-fg-muted);
+  margin: 0;
+}
+.ccCardMembers {
+  font-size: 12px;
+  color: var(--ghu-fg-muted);
+}
+
+/* "Excluded from spending limit" badge */
+.exclBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  background: var(--ghd-attention-bg);
+  color: var(--ghd-attention-fg);
+  border: 1px solid rgba(191, 135, 0, 0.25);
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+[data-theme='dark'] .exclBadge {
+  border-color: rgba(210, 153, 34, 0.30);
+}
+
 /* Budget amount input with "USD" suffix */
 .amountInput {
   display: flex;
