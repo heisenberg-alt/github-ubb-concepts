@@ -1,0 +1,582 @@
+/* Simulator chrome — frame that wraps the GitHub-look mockup. */
+
+.frame {
+  border: 1px solid var(--ghu-border-default);
+  border-radius: var(--ghu-radius-md);
+  background: var(--ghu-canvas-default);
+  color: var(--ghu-fg-default);
+  margin: 24px 0;
+  overflow: hidden;
+  font-family: var(--ifm-font-family-base);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.frameHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  background: var(--ghu-canvas-subtle);
+  border-bottom: 1px solid var(--ghu-border-muted);
+}
+.frameTitle {
+  font-size: 13px;
+  color: var(--ghu-fg-muted);
+  font-family: var(--ifm-font-family-monospace);
+}
+.frameDisclaimer {
+  font-size: 11px;
+  color: var(--ghu-fg-muted);
+  font-style: italic;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  min-height: 460px;
+}
+.sidebar {
+  border-right: 1px solid var(--ghu-border-muted);
+  padding: 16px 0;
+  background: var(--ghu-canvas-default);
+}
+.sidebarItem {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-left: 3px solid transparent;
+  padding: 8px 16px;
+  color: var(--ghu-fg-default);
+  font: 500 14px/20px var(--ifm-font-family-base);
+  cursor: pointer;
+}
+.sidebarItem:hover {
+  background: var(--ghu-canvas-subtle);
+}
+.sidebarItem:focus-visible {
+  outline: 2px solid var(--ghu-accent-emphasis);
+  outline-offset: -2px;
+}
+.sidebarItemActive {
+  background: var(--ghu-canvas-subtle);
+  border-left-color: var(--ghu-accent-emphasis);
+}
+
+.content {
+  padding: 20px 24px;
+  min-width: 0;
+  background: var(--ghu-canvas-default);
+}
+
+.bannerStack {
+  margin-bottom: 12px;
+}
+
+.controlPanel {
+  border-top: 1px solid var(--ghu-border-default);
+  background: rgba(154, 103, 0, 0.08);
+  padding: 12px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+[data-theme='dark'] .controlPanel {
+  background: rgba(210, 153, 34, 0.1);
+}
+.controlPanelLabel {
+  font-size: 12px;
+  color: var(--ghu-fg-muted);
+  margin-right: 6px;
+  font-weight: 600;
+}
+.controlPanelSpacer {
+  flex: 1;
+}
+
+.h1 {
+  font-size: 22px;
+  font-weight: 600;
+  margin: 0 0 16px;
+}
+.subtitle {
+  color: var(--ghu-fg-muted);
+  font-size: 13px;
+  margin: -8px 0 16px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.table th,
+.table td {
+  text-align: left;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--ghu-border-muted);
+}
+.table th {
+  font-weight: 600;
+  color: var(--ghu-fg-muted);
+  background: var(--ghu-canvas-subtle);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.numericCell {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.budgetCard {
+  border: 1px solid var(--ghu-border-default);
+  border-radius: var(--ghu-radius-sm);
+  padding: 12px 16px;
+  margin-bottom: 8px;
+  background: var(--ghu-canvas-default);
+}
+.budgetCardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.budgetCardTitle {
+  font-weight: 600;
+  font-size: 15px;
+}
+.budgetCardMeta {
+  font-size: 12px;
+  color: var(--ghu-fg-muted);
+}
+.budgetCardFooter {
+  margin-top: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: var(--ghu-fg-muted);
+}
+
+.fieldStack > * + * {
+  margin-top: 12px;
+}
+.field label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.field input,
+.field select {
+  width: 100%;
+  padding: 5px 12px;
+  border: 1px solid var(--ghu-border-default);
+  border-radius: var(--ghu-radius-sm);
+  background: var(--ghu-canvas-default);
+  color: var(--ghu-fg-default);
+  font: 14px/20px var(--ifm-font-family-base);
+}
+.field input[type='checkbox'],
+.field input[type='radio'] {
+  width: auto;
+  margin-right: 6px;
+}
+.fieldHint {
+  font-size: 12px;
+  color: var(--ghu-fg-muted);
+  margin-top: 4px;
+}
+
+/* Stop usage / Limit usage / Receive alerts checkboxes — single-line row */
+.checkboxRow {
+  display: flex;
+  align-items: center;
+  font-weight: 500 !important;
+  font-size: 14px !important;
+  margin-bottom: 0 !important;
+}
+
+/* Universal vs Individual radio group for ULB scope */
+.radioGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--ghu-border-default);
+  border-radius: var(--ghu-radius-sm);
+  background: var(--ghu-canvas-subtle);
+}
+.radioOption {
+  display: flex !important;
+  align-items: center;
+  gap: 6px;
+  font-weight: 400 !important;
+  font-size: 13px !important;
+  margin-bottom: 0 !important;
+  cursor: pointer;
+}
+
+/* ============================================================
+ * GitHub Enterprise "New monthly budget" form fidelity styles
+ * ============================================================ */
+
+/* Numbered step header (1, 2, 3, 4) */
+.stepHeader {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 24px 0 12px;
+}
+.stepNumber {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--ghu-canvas-inset);
+  color: var(--ghu-fg-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 1px;
+}
+.stepHeader:first-of-type {
+  margin-top: 0;
+}
+.stepTitle {
+  margin: 0 0 2px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ghu-fg-default);
+}
+.stepSubtitle {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ghu-fg-muted);
+}
+.stepBody {
+  margin-left: 36px;
+}
+
+/* Card-radio (used for budget-type and budget-scope cards) */
+.optionStack {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--ghu-border-default);
+  border-radius: var(--ghu-radius-md);
+  overflow: hidden;
+}
+.optionCard {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--ghu-canvas-default);
+  cursor: pointer;
+  border: none;
+  border-top: 1px solid var(--ghu-border-muted);
+  text-align: left;
+  width: 100%;
+  font-family: inherit;
+}
+.optionStack > .optionCard:first-of-type {
+  border-top: none;
+}
+.optionCard:hover {
+  background: var(--ghu-canvas-subtle);
+}
+.optionCard.optionCardSelected {
+  background: var(--ghu-canvas-default);
+}
+.optionRadio {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ghu-border-default);
+  background: var(--ghu-canvas-default);
+  margin-top: 3px;
+  position: relative;
+}
+.optionCardSelected .optionRadio {
+  border-color: var(--ghu-accent-emphasis);
+  background: var(--ghu-accent-emphasis);
+  box-shadow: inset 0 0 0 3px var(--ghu-canvas-default);
+}
+.optionContent {
+  flex: 1;
+  min-width: 0;
+}
+.optionLabel {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ghu-fg-default);
+  margin: 0 0 2px;
+}
+.optionDesc {
+  font-size: 13px;
+  color: var(--ghu-fg-muted);
+  margin: 0;
+  line-height: 1.45;
+}
+.optionInline {
+  margin-top: 10px;
+}
+
+/* Nested picker (org dropdown, repo input, etc.) inside a selected card */
+.nestedField {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--ghu-border-muted);
+}
+.nestedFieldLabel {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: var(--ghu-fg-default);
+}
+.nestedFieldHint {
+  font-size: 12px;
+  color: var(--ghu-fg-muted);
+  margin-top: 6px;
+}
+
+/* Currency-prefixed input ($ 0) */
+.currencyInput {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--ghu-border-default);
+  border-radius: var(--ghu-radius-sm);
+  background: var(--ghu-canvas-default);
+  overflow: hidden;
+  max-width: 280px;
+}
+.currencyPrefix {
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  background: var(--ghu-canvas-subtle);
+  border-right: 1px solid var(--ghu-border-default);
+  font-size: 14px;
+  color: var(--ghu-fg-muted);
+}
+.currencyInput input {
+  flex: 1;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  padding: 5px 12px;
+  font: 14px/20px var(--ifm-font-family-base);
+}
+.currencyInput input:focus {
+  outline: none;
+}
+
+/* Info banner inside the form (e.g. "Usage before budget creation...") */
+.formNote {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  margin: 12px 0;
+  border: 1px solid var(--ghd-accent);
+  background: var(--ghd-accent-bg);
+  border-radius: var(--ghu-radius-sm);
+  font-size: 13px;
+  color: var(--ghu-fg-default);
+}
+.formNoteIcon {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--ghd-accent);
+  color: var(--ghu-fg-on-emphasis);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+/* Bordered subsection inside a numbered step (e.g. Budget amount sub-card) */
+.subCard {
+  padding: 14px 16px;
+  border: 1px solid var(--ghu-border-default);
+  border-radius: var(--ghu-radius-md);
+  background: var(--ghu-canvas-default);
+  margin-top: 12px;
+}
+
+/* Chips (selected orgs, recipients) */
+.chipList {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+}
+.chipCount {
+  font-size: 12px;
+  color: var(--ghu-fg-muted);
+  margin-top: 4px;
+}
+.chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 8px;
+  border: 1px solid var(--ghu-border-default);
+  border-radius: var(--ghu-radius-sm);
+  background: var(--ghu-canvas-default);
+  font-size: 13px;
+}
+.chipLabel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ghu-fg-default);
+}
+.chipAvatar {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--ghu-canvas-inset);
+  color: var(--ghu-fg-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 600;
+}
+.chipRemove {
+  border: none;
+  background: transparent;
+  color: var(--ghu-fg-muted);
+  cursor: pointer;
+  padding: 0 4px;
+  font-size: 16px;
+  line-height: 1;
+}
+.chipRemove:hover {
+  color: var(--ghu-fg-default);
+}
+
+/* Lead text under the modal title */
+.formIntro {
+  margin: -6px 0 16px;
+  color: var(--ghu-fg-muted);
+  font-size: 13px;
+}
+
+/* Section heading (e.g. "Alert recipients") inside step body */
+.subHeading {
+  margin: 16px 0 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.subHeadingBody {
+  font-size: 13px;
+  color: var(--ghu-fg-muted);
+  margin: 0 0 8px;
+}
+
+/* Budget amount input with "USD" suffix */
+.amountInput {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--ghu-border-default);
+  border-radius: var(--ghu-radius-sm);
+  background: var(--ghu-canvas-default);
+  overflow: hidden;
+}
+.amountInput input {
+  flex: 1;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+.amountInput input:focus {
+  outline: none;
+}
+.amountSuffix {
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  background: var(--ghu-canvas-subtle);
+  border-left: 1px solid var(--ghu-border-default);
+  font-size: 13px;
+  color: var(--ghu-fg-muted);
+}
+
+.actionsRow {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.emptyState {
+  text-align: center;
+  color: var(--ghu-fg-muted);
+  padding: 40px 0;
+  border: 1px dashed var(--ghu-border-default);
+  border-radius: var(--ghu-radius-sm);
+  background: var(--ghu-canvas-subtle);
+}
+
+.pageHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  gap: 12px;
+}
+
+.miniBtn {
+  background: transparent;
+  border: 0;
+  color: var(--ghu-danger-fg);
+  cursor: pointer;
+  font-size: 12px;
+  padding: 2px 6px;
+  margin-left: 8px;
+  border-radius: 4px;
+}
+.miniBtn:hover {
+  text-decoration: underline;
+}
+.miniBtn:focus-visible {
+  outline: 2px solid var(--ghu-accent-emphasis);
+  outline-offset: 2px;
+}
+
+@media (max-width: 720px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+  .sidebar {
+    display: flex;
+    overflow-x: auto;
+    padding: 8px;
+    border-right: 0;
+    border-bottom: 1px solid var(--ghu-border-muted);
+  }
+  .sidebarItem {
+    border-left: 0;
+    border-bottom: 3px solid transparent;
+    padding: 8px 12px;
+    white-space: nowrap;
+  }
+  .sidebarItemActive {
+    border-bottom-color: var(--ghu-accent-emphasis);
+  }
+}

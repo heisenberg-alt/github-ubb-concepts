@@ -1,0 +1,160 @@
+---
+slug: /money-mechanics/ai-credits
+title: Chapter 4 — AI credits & model multipliers
+sidebar_label: 4 · AI credits & multipliers
+description: How Copilot, Spark, and Copilot cloud agent meter usage in AI credits — the pool model, per-token pricing, model multipliers (legacy), and a worked example.
+---
+
+import BudgetSimulator from '@site/src/components/sim/BudgetSimulator';
+
+# Chapter 4 — AI credits & model multipliers
+
+This is the most important chapter in *Part 2*. AI credits are where most of the new cost dynamics live, and they behave differently from every other UBB product.
+
+## What is an AI credit?
+
+> **`1 AI credit = $0.01 USD`.**
+
+Each Copilot interaction (chat, IDE prompt, CLI prompt, code review, cloud agent prompt, Spark prompt) consumes some number of **tokens** — input tokens (what you send), output tokens (what the model generates), and cached tokens (context the model reuses or stores). The token count is then priced per-token by model and converted into credits.
+
+<figure class="ghd">
+  <svg viewBox="0 0 1000 220" class="ghd__svg" role="img" aria-label="How an AI prompt is priced: tokens, model rate, credits, then pool or metered billing">
+    <defs>
+      <marker id="ah-c4a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L9,5 L0,10 z" class="ghd-arrow" /></marker>
+      <marker id="ah-c4s" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L9,5 L0,10 z" class="ghd-arrow--success" /></marker>
+      <marker id="ah-c4w" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L9,5 L0,10 z" class="ghd-arrow" /></marker>
+    </defs>
+
+    <rect x="20"  y="80" width="150" height="70" rx="6" class="ghd-box ghd-box--accent" />
+    <text x="95"  y="108" text-anchor="middle" class="ghd-text ghd-text--title">Your prompt</text>
+    <text x="95"  y="128" text-anchor="middle" class="ghd-text ghd-text--muted">chat / IDE / CLI</text>
+
+    <rect x="200" y="80" width="170" height="70" rx="6" class="ghd-box" />
+    <text x="285" y="108" text-anchor="middle" class="ghd-text ghd-text--title">Token count</text>
+    <text x="285" y="128" text-anchor="middle" class="ghd-text ghd-text--muted">in + out + cached</text>
+
+    <rect x="400" y="80" width="170" height="70" rx="6" class="ghd-box" />
+    <text x="485" y="108" text-anchor="middle" class="ghd-text ghd-text--title">Per-model price</text>
+    <text x="485" y="128" text-anchor="middle" class="ghd-text ghd-text--muted">$ / M tokens</text>
+
+    <rect x="600" y="80" width="180" height="70" rx="6" class="ghd-box ghd-box--accent" />
+    <text x="690" y="108" text-anchor="middle" class="ghd-text ghd-text--title">AI credits used</text>
+    <text x="690" y="128" text-anchor="middle" class="ghd-text ghd-text--muted">1 credit = $0.01</text>
+
+    <rect x="810" y="30"  width="170" height="60" rx="6" class="ghd-box ghd-box--success" />
+    <text x="895" y="58"  text-anchor="middle" class="ghd-text ghd-text--title ghd-text--success">From pool</text>
+    <text x="895" y="75"  text-anchor="middle" class="ghd-text ghd-text--muted">no extra charge</text>
+
+    <rect x="810" y="140" width="170" height="60" rx="6" class="ghd-box ghd-box--attention" />
+    <text x="895" y="168" text-anchor="middle" class="ghd-text ghd-text--title ghd-text--attention">Metered</text>
+    <text x="895" y="185" text-anchor="middle" class="ghd-text ghd-text--muted">$0.01 per credit</text>
+
+    <path d="M 170 115 L 196 115" class="ghd-edge" marker-end="url(#ah-c4a)" />
+    <path d="M 370 115 L 396 115" class="ghd-edge" marker-end="url(#ah-c4a)" />
+    <path d="M 570 115 L 596 115" class="ghd-edge" marker-end="url(#ah-c4a)" />
+    <path d="M 780 105 C 800 90 800 70 806 60" class="ghd-edge ghd-edge--success" marker-end="url(#ah-c4s)" />
+    <path d="M 780 125 C 800 140 800 160 806 170" class="ghd-edge" marker-end="url(#ah-c4w)" />
+    <text x="783" y="82" class="ghd-text ghd-text--sm ghd-text--success">pool has credits</text>
+    <text x="783" y="155" class="ghd-text ghd-text--sm ghd-text--attention">pool empty</text>
+  </svg>
+  <figcaption class="ghd__cap">Tokens → model rate → credits. Drawn from the shared pool first, then billed at $0.01/credit.</figcaption>
+</figure>
+
+A lightweight chat question with GPT-5 mini might cost a fraction of a credit. A long Claude Opus 4.7 agent session across many files might cost dozens.
+
+## The shared pool
+
+Every assigned Copilot license comes with a monthly allowance of **included AI credits**. They are **pooled at the billing entity level** — not per-user buckets — so power users naturally draw more while lighter users offset that consumption.
+
+| Plan | Credits / user / month |
+| --- | ---: |
+| **Copilot Business** | 1,900 |
+| **Copilot Enterprise** | 3,900 |
+
+> **Promotional credits through Sep 1, 2026:** existing Copilot Business and Enterprise customers receive higher allowances of **3,000** and **7,000** credits/user/month respectively during the first three months of UBB.
+
+**Pool mechanics**
+
+- An enterprise with `100 × Copilot Business` users sees a single pool of **`100 × 1,900 = 190,000`** credits/month, *not* 100 buckets of 1,900.
+- **Adding licenses mid-cycle** grows the pool immediately.
+- **Removing licenses mid-cycle** does **not** shrink the pool — it shrinks next cycle.
+- **What is billed in credits:** Copilot Chat, Copilot CLI, Copilot cloud agent, Copilot Spaces, Spark, third-party coding agents.
+- **What is NOT billed in credits:** Code completions and next-edit suggestions. They remain unlimited on every paid plan.
+
+## SKU attribution
+
+Three separate SKUs make up the AI-credit family, so you can budget them independently:
+
+| SKU | Covers | Why it's separate |
+| --- | --- | --- |
+| **Copilot premium requests** | Chat / IDE / CLI / Copilot Spaces / code review / third-party agents | The default Copilot envelope. Most AI spend lives here. |
+| **Copilot cloud agent premium requests** | The cloud-hosted Copilot agent (sessions + real-time steering comments) | Agent sessions are open-ended and can burst spend — separate SKU lets you cap them. |
+| **Spark premium requests** | Spark prompts | Spark prompts are flat 4× under the legacy model; separate SKU for clean cost attribution. |
+
+Use the **Bundled AI credits budget** type when you want one cap across all three.
+
+## Model multipliers — a legacy teaching aid
+
+Under the **legacy** request-based billing model (still in effect for Copilot Pro / Pro+ annual subscribers who did not migrate to UBB), each model has a multiplier. You'll see the multiplier number in older docs and dashboards.
+
+Under **UBB**, model multipliers **do not apply** — cost is purely token-based. But the multipliers still map cleanly to "how expensive does this model feel per prompt", so they make a useful teaching shorthand. Here's the current table (subject to change):
+
+| Model | Legacy multiplier |
+| --- | ---: |
+| Claude Haiku 4.5 | 0.33× |
+| GPT-4o / GPT-4o mini / Gemini 3 Flash / GPT-5 mini / Raptor mini / GPT-5.1-Codex-Mini / MAI-Code-1-Flash | 0.33× |
+| Gemini 2.5 Pro | 1× |
+| GPT-5.1 / GPT-5.1-Codex / GPT-5.1-Codex-Max | 3× |
+| Claude Sonnet 4.5 / Gemini 3 Pro / Gemini 3.1 Pro / GPT-5.3-Codex / GPT-5.4 / GPT-5.4 mini | 6× |
+| Claude Sonnet 4.6 | 9× |
+| **Copilot code review** | **13×** *(applies regardless of model from Jun 1 2026)* |
+| Gemini 3.5 Flash | 14× |
+| Claude Opus 4.5 | 15× |
+| Claude Opus 4.6 / 4.7 / 4.8 | 27× |
+| GPT-5.5 | 57× |
+
+> **Auto model selection earns a 10 % discount.** If you let Copilot pick the model in Chat, CLI, or cloud agent, your effective multiplier is `0.9 ×` the table value. A `9×` Sonnet 4.6 prompt becomes `8.1×` on Auto.
+
+## A worked example
+
+A back-end engineer's typical workday on UBB, using the multiplier shorthand:
+
+| Activity | Sessions | Multiplier | Credits | USD |
+| --- | ---: | ---: | ---: | ---: |
+| 30 quick GPT-5 mini chat prompts | 30 | 0.33 | 9.9 | $0.10 |
+| 12 GPT-5.3-Codex prompts during refactor | 12 | 6 | 72 | $0.72 |
+| 4 Claude Opus 4.7 prompts for tricky debugging | 4 | 27 | 108 | $1.08 |
+| 2 Copilot code reviews on PRs | 2 | 13 | 26 | $0.26 |
+| 1 cloud-agent session, 8 prompts at 6× | 8 | 6 | 48 | $0.48 |
+| **Total** | | | **263.9** | **$2.64** |
+
+In a 20-working-day month, that's **~5,280 credits** per developer. Comfortably inside the Copilot Enterprise pool of 3,900 × (pool entity) — and the budget tools in Chapters 7–9 are how you keep one developer's bad day from torching the entire monthly pool.
+
+## Try it
+
+The simulator is pre-loaded with the **Octo Industries** enterprise. Each Control panel button maps to a SKU and a multiplier — click and watch credits convert to USD and apply to budgets.
+
+<BudgetSimulator scenario="ch07" />
+
+## Suggested experiments
+
+1. Click **Chat · GPT-5 mini (0.33×)** ten times. Credits = `10 × 0.33 = 3.3`, spend = `$0.033`. The org budget barely moves.
+2. Click **Chat · Claude Opus 4.7 (27×)** *once*. Spend = `1 × 27 × $0.01 = $0.27` — eight times more for one click than ten cheap chat clicks.
+3. Click **Code review (13×)** twice. Spend = `2 × 13 × $0.01 = $0.26`. That's a meaningful slice of a small budget but well under the 75 % threshold on the org's default `$20` budget (75 % = `$15`). Use **Cloud agent session** clicks to build spend faster and watch the 75 / 90 / 100 alerts fire in order.
+4. Add a **per-user bundled AI credits budget** on `@mona` of `$0.50` and click any **(asUser)** action a few times — observe that the user-level budget always hard-stops even though the toggle is monitor-only.
+
+## What this chapter glossed over
+
+- **No token-level pricing** in the simulator — see [Models and pricing for GitHub Copilot](https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing) for the real per-million-token rates.
+- **No "auto model selection" discount** modeled in the multiplier numbers.
+- **No streaming / partial-output partial-charge semantics** — the simulator charges per click.
+
+These simplifications don't change the conclusions. The cost shape is right; only the exact decimals differ.
+
+## Reading time
+
+~14 minutes.
+
+## Coming next
+
+[Chapter 5 · Actions, Codespaces, Packages, LFS](/money-mechanics/actions-codespaces-packages-lfs) — the other half of UBB. These products use the simpler "included quota → metered overage" model with no pool.

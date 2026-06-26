@@ -1,0 +1,324 @@
+/* =====================================================================
+ * GitHub UBB Concepts — Primer-lookalike theme tokens
+ * Color values mirror publicly documented Primer Primitives so the
+ * embedded simulator can teach customers the look without using the
+ * real @primer/react package. This is a teaching mockup, not GitHub.
+ * ===================================================================== */
+
+:root {
+  /* Docusaurus brand */
+  --ifm-color-primary: #0969da;
+  --ifm-color-primary-dark: #0860c3;
+  --ifm-color-primary-darker: #075bb8;
+  --ifm-color-primary-darkest: #064b97;
+  --ifm-color-primary-light: #1f7eef;
+  --ifm-color-primary-lighter: #3a8df0;
+  --ifm-color-primary-lightest: #5ea3f3;
+
+  --ifm-font-family-base: -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    'Noto Sans', Helvetica, Arial, sans-serif, 'Apple Color Emoji',
+    'Segoe UI Emoji';
+  --ifm-font-family-monospace: ui-monospace, SFMono-Regular, 'SF Mono', Menlo,
+    Consolas, 'Liberation Mono', monospace;
+  --ifm-code-font-size: 90%;
+  --ifm-heading-font-weight: 600;
+  --docusaurus-highlighted-code-line-bg: rgba(9, 105, 218, 0.1);
+
+  /* Simulator surface tokens (mockup only) */
+  --ghu-canvas-default: #ffffff;
+  --ghu-canvas-subtle: #f6f8fa;
+  --ghu-canvas-inset: #eaeef2;
+  --ghu-border-default: #d1d9e0;
+  --ghu-border-muted: #d1d9e0b3;
+  --ghu-fg-default: #1f2328;
+  --ghu-fg-muted: #59636e;
+  --ghu-fg-on-emphasis: #ffffff;
+  --ghu-accent-fg: #0969da;
+  --ghu-accent-emphasis: #0969da;
+  --ghu-success-fg: #1a7f37;
+  --ghu-success-emphasis: #1f883d;
+  --ghu-attention-fg: #9a6700;
+  --ghu-attention-emphasis: #bf8700;
+  --ghu-danger-fg: #d1242f;
+  --ghu-danger-emphasis: #cf222e;
+  --ghu-neutral-emphasis: #59636e;
+  --ghu-radius-sm: 6px;
+  --ghu-radius-md: 8px;
+  --ghu-shadow-small: 0 1px 0 rgba(31, 35, 40, 0.04);
+}
+
+[data-theme='dark'] {
+  --ifm-color-primary: #4493f8;
+  --ifm-color-primary-dark: #2a83f6;
+  --ifm-color-primary-darker: #1d7bf5;
+  --ifm-color-primary-darkest: #0a66d8;
+  --ifm-color-primary-light: #5ea3fa;
+  --ifm-color-primary-lighter: #6daafa;
+  --ifm-color-primary-lightest: #95befc;
+  --docusaurus-highlighted-code-line-bg: rgba(68, 147, 248, 0.18);
+
+  --ghu-canvas-default: #0d1117;
+  --ghu-canvas-subtle: #151b23;
+  --ghu-canvas-inset: #010409;
+  --ghu-border-default: #3d444d;
+  --ghu-border-muted: #3d444db3;
+  --ghu-fg-default: #f0f6fc;
+  --ghu-fg-muted: #9198a1;
+  --ghu-fg-on-emphasis: #ffffff;
+  --ghu-accent-fg: #4493f8;
+  --ghu-accent-emphasis: #1f6feb;
+  --ghu-success-fg: #3fb950;
+  --ghu-success-emphasis: #238636;
+  --ghu-attention-fg: #d29922;
+  --ghu-attention-emphasis: #9e6a03;
+  --ghu-danger-fg: #f85149;
+  --ghu-danger-emphasis: #da3633;
+  --ghu-neutral-emphasis: #6e7681;
+}
+
+/* Slightly tighter doc body, easier to scan */
+.markdown > h1:first-child {
+  margin-bottom: 1rem;
+}
+
+/* =====================================================================
+ * Tables — polished, GitHub-Primer-inspired
+ * ===================================================================== */
+
+.markdown table {
+  display: table;
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--ghu-border-default);
+  border-radius: 8px;
+  overflow: hidden;
+  font-size: 0.92rem;
+  margin: 1.5rem 0;
+  box-shadow: var(--ghu-shadow-small);
+}
+
+.markdown table thead {
+  background: var(--ghu-canvas-subtle);
+}
+
+.markdown table th {
+  font-weight: 600;
+  text-align: left;
+  padding: 0.65rem 0.95rem;
+  border-bottom: 1px solid var(--ghu-border-default);
+  color: var(--ghu-fg-default);
+  font-size: 0.82rem;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.markdown table th[align='right'],
+.markdown table td[align='right'] {
+  text-align: right;
+}
+
+.markdown table th[align='center'],
+.markdown table td[align='center'] {
+  text-align: center;
+}
+
+.markdown table td {
+  padding: 0.6rem 0.95rem;
+  border-top: 1px solid var(--ghu-border-muted);
+  vertical-align: top;
+  line-height: 1.55;
+}
+
+.markdown table tbody tr:first-child td {
+  border-top: none;
+}
+
+.markdown table tbody tr:nth-child(even) td {
+  background: rgba(208, 215, 222, 0.18);
+}
+
+[data-theme='dark'] .markdown table tbody tr:nth-child(even) td {
+  background: rgba(110, 118, 129, 0.10);
+}
+
+.markdown table tbody tr:hover td {
+  background: rgba(9, 105, 218, 0.06);
+}
+
+[data-theme='dark'] .markdown table tbody tr:hover td {
+  background: rgba(68, 147, 248, 0.08);
+}
+
+/* Inline code in tables: lighter weight so it doesn't dominate the cell */
+.markdown table code {
+  font-size: 0.85em;
+  padding: 0.1em 0.35em;
+  background: var(--ghu-canvas-inset);
+  border: 1px solid var(--ghu-border-muted);
+  border-radius: 4px;
+}
+
+/* =====================================================================
+ * Status tags (inline pills for Yes / No / Limited / Stop / Monitor)
+ * Use sparingly in MDX cells; markdown cells should use plain "Yes" / "No".
+ * ===================================================================== */
+
+.ghu-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 9px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1.7;
+  letter-spacing: 0.01em;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.ghu-tag--yes      { color: var(--ghd-success-fg);   background: var(--ghd-success-bg);   border-color: rgba(31, 136, 61, 0.25); }
+.ghu-tag--no       { color: var(--ghu-fg-muted);     background: var(--ghu-canvas-subtle); border-color: var(--ghu-border-default); }
+.ghu-tag--limited  { color: var(--ghd-attention-fg); background: var(--ghd-attention-bg); border-color: rgba(191, 135, 0, 0.25); }
+.ghu-tag--blocked  { color: var(--ghd-danger-fg);    background: var(--ghd-danger-bg);    border-color: rgba(207, 34, 46, 0.25); }
+.ghu-tag--accent   { color: var(--ghd-accent-fg);    background: var(--ghd-accent-bg);    border-color: rgba(9, 105, 218, 0.25); }
+
+[data-theme='dark'] .ghu-tag--yes      { border-color: rgba(63, 185, 80, 0.30); }
+[data-theme='dark'] .ghu-tag--limited  { border-color: rgba(210, 153, 34, 0.30); }
+[data-theme='dark'] .ghu-tag--blocked  { border-color: rgba(248, 81, 73, 0.30); }
+[data-theme='dark'] .ghu-tag--accent   { border-color: rgba(68, 147, 248, 0.30); }
+
+/* =====================================================================
+ * Diagram design system (replaces Mermaid)
+ * Inline SVGs share these tokens & classes so every chapter diagram
+ * looks consistent and respects dark mode automatically.
+ * ===================================================================== */
+
+:root {
+  --ghd-bg: var(--ghu-canvas-default);
+  --ghd-surface: var(--ghu-canvas-subtle);
+  --ghd-border: var(--ghu-border-default);
+  --ghd-text: var(--ghu-fg-default);
+  --ghd-muted: var(--ghu-fg-muted);
+
+  --ghd-accent: var(--ghu-accent-fg);
+  --ghd-accent-bg: #ddf4ff;
+  --ghd-accent-fg: #0550ae;
+
+  --ghd-success: var(--ghu-success-fg);
+  --ghd-success-bg: #dafbe1;
+  --ghd-success-fg: #116329;
+
+  --ghd-attention: var(--ghu-attention-fg);
+  --ghd-attention-bg: #fff8c5;
+  --ghd-attention-fg: #6f4500;
+
+  --ghd-danger: var(--ghu-danger-fg);
+  --ghd-danger-bg: #ffebe9;
+  --ghd-danger-fg: #82071e;
+
+  --ghd-neutral-bg: var(--ghu-canvas-inset);
+}
+
+[data-theme='dark'] {
+  --ghd-accent-bg: #0c2d6b;
+  --ghd-accent-fg: #79c0ff;
+  --ghd-success-bg: #033a16;
+  --ghd-success-fg: #56d364;
+  --ghd-attention-bg: #4a2900;
+  --ghd-attention-fg: #e3b341;
+  --ghd-danger-bg: #5d0f12;
+  --ghd-danger-fg: #ff7b72;
+}
+
+/* Figure wrapper */
+.ghd {
+  margin: 1.5rem 0;
+  padding: 1rem;
+  background: var(--ghd-bg);
+  border: 1px solid var(--ghd-border);
+  border-radius: 8px;
+  overflow-x: auto;
+}
+
+.ghd__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+}
+
+.ghd__cap {
+  margin: 0.75rem 0 0;
+  color: var(--ghd-muted);
+  font-size: 0.85rem;
+  text-align: center;
+  font-style: italic;
+}
+
+/* Boxes (rect / path fills) */
+.ghd-box { fill: var(--ghd-surface); stroke: var(--ghd-border); stroke-width: 1.5; }
+.ghd-box--accent    { fill: var(--ghd-accent-bg);    stroke: var(--ghd-accent); }
+.ghd-box--success   { fill: var(--ghd-success-bg);   stroke: var(--ghd-success); }
+.ghd-box--attention { fill: var(--ghd-attention-bg); stroke: var(--ghd-attention); }
+.ghd-box--danger    { fill: var(--ghd-danger-bg);    stroke: var(--ghd-danger); }
+.ghd-box--neutral   { fill: var(--ghd-neutral-bg);   stroke: var(--ghd-border); }
+.ghd-box--ghost     { fill: none; stroke: var(--ghd-border); stroke-dasharray: 4 3; }
+
+/* Group container (subgraph-style) */
+.ghd-group {
+  fill: none;
+  stroke: var(--ghd-border);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+}
+
+/* Text */
+.ghd-text {
+  font-family: var(--ifm-font-family-base);
+  font-size: 13px;
+  fill: var(--ghd-text);
+}
+.ghd-text--title { font-weight: 600; }
+.ghd-text--muted { fill: var(--ghd-muted); font-size: 11.5px; }
+.ghd-text--accent    { fill: var(--ghd-accent-fg); font-weight: 600; }
+.ghd-text--success   { fill: var(--ghd-success-fg); font-weight: 600; }
+.ghd-text--attention { fill: var(--ghd-attention-fg); font-weight: 600; }
+.ghd-text--danger    { fill: var(--ghd-danger-fg); font-weight: 600; }
+.ghd-text--mono {
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 12px;
+  fill: var(--ghd-muted);
+}
+.ghd-text--lg { font-size: 14px; }
+.ghd-text--sm { font-size: 11.5px; }
+
+/* Edges (connectors) */
+.ghd-edge {
+  fill: none;
+  stroke: var(--ghd-muted);
+  stroke-width: 1.5;
+}
+.ghd-edge--dashed { stroke-dasharray: 5 4; }
+.ghd-edge--accent  { stroke: var(--ghd-accent); }
+.ghd-edge--success { stroke: var(--ghd-success); }
+.ghd-edge--danger  { stroke: var(--ghd-danger); }
+
+/* Arrowheads */
+.ghd-arrow      { fill: var(--ghd-muted); }
+.ghd-arrow--accent  { fill: var(--ghd-accent); }
+.ghd-arrow--success { fill: var(--ghd-success); }
+.ghd-arrow--danger  { fill: var(--ghd-danger); }
+
+/* Edge labels (pill behind text) */
+.ghd-pill {
+  fill: var(--ghd-bg);
+  stroke: var(--ghd-border);
+  stroke-width: 1;
+}
+
+/* Lifelines / timeline axis */
+.ghd-axis { stroke: var(--ghd-border); stroke-width: 1; }
+.ghd-axis--strong { stroke: var(--ghd-muted); stroke-width: 1.5; }
+.ghd-tick { stroke: var(--ghd-muted); stroke-width: 1; }
+

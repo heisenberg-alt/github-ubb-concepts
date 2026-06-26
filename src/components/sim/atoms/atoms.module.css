@@ -1,0 +1,193 @@
+/* Primer-lookalike atom styles. Color tokens come from src/css/custom.css. */
+
+/* Button */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--ghu-border-default);
+  background: var(--ghu-canvas-subtle);
+  color: var(--ghu-fg-default);
+  border-radius: var(--ghu-radius-sm);
+  padding: 5px 16px;
+  font: 500 14px/20px var(--ifm-font-family-base);
+  cursor: pointer;
+  box-shadow: var(--ghu-shadow-small);
+  transition: background-color 80ms ease-out, border-color 80ms ease-out, box-shadow 80ms ease-out;
+}
+.btn:hover {
+  background: var(--ghu-canvas-inset);
+}
+.btn:focus-visible {
+  outline: 2px solid var(--ghu-accent-emphasis);
+  outline-offset: 2px;
+}
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.btn-primary {
+  background: var(--ghu-success-emphasis);
+  color: var(--ghu-fg-on-emphasis);
+  border-color: rgba(31, 35, 40, 0.15);
+}
+.btn-primary:hover {
+  filter: brightness(0.95);
+}
+.btn-danger {
+  background: var(--ghu-danger-emphasis);
+  color: var(--ghu-fg-on-emphasis);
+  border-color: rgba(31, 35, 40, 0.15);
+}
+.btn-danger:hover {
+  filter: brightness(0.92);
+}
+
+/* Pill / Label */
+.pill {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 0 7px;
+  line-height: 18px;
+  border-radius: 2em;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.pill-neutral {
+  background: var(--ghu-canvas-subtle);
+  color: var(--ghu-fg-muted);
+  border-color: var(--ghu-border-default);
+}
+.pill-accent {
+  background: rgba(9, 105, 218, 0.1);
+  color: var(--ghu-accent-fg);
+}
+.pill-success {
+  background: rgba(31, 136, 61, 0.1);
+  color: var(--ghu-success-fg);
+}
+.pill-attention {
+  background: rgba(154, 103, 0, 0.12);
+  color: var(--ghu-attention-fg);
+}
+.pill-danger {
+  background: rgba(207, 34, 46, 0.1);
+  color: var(--ghu-danger-fg);
+}
+
+/* Banner */
+.banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: var(--ghu-radius-sm);
+  border: 1px solid var(--ghu-border-default);
+  margin: 8px 0;
+  font-size: 14px;
+  color: var(--ghu-fg-default);
+}
+.banner-info {
+  background: rgba(9, 105, 218, 0.08);
+  border-color: rgba(9, 105, 218, 0.3);
+}
+.banner-success {
+  background: rgba(31, 136, 61, 0.08);
+  border-color: rgba(31, 136, 61, 0.3);
+}
+.banner-warning {
+  background: rgba(154, 103, 0, 0.08);
+  border-color: rgba(154, 103, 0, 0.3);
+}
+.banner-danger {
+  background: rgba(207, 34, 46, 0.08);
+  border-color: rgba(207, 34, 46, 0.35);
+}
+.bannerDismiss {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 4px;
+}
+.bannerDismiss:focus-visible {
+  outline: 2px solid var(--ghu-accent-emphasis);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Progress bar */
+.progressTrack {
+  width: 100%;
+  height: 8px;
+  background: var(--ghu-canvas-inset);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.progressFill {
+  height: 100%;
+  transition: width 240ms ease-out;
+}
+.progress-success {
+  background: var(--ghu-success-emphasis);
+}
+.progress-attention {
+  background: var(--ghu-attention-emphasis);
+}
+.progress-warning {
+  background: var(--ghu-attention-emphasis);
+}
+.progress-danger {
+  background: var(--ghu-danger-emphasis);
+}
+
+/* Modal */
+.modalBackdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(31, 35, 40, 0.5);
+  display: grid;
+  place-items: center;
+  z-index: 9999;
+  animation: ghuFadeIn 120ms ease-out;
+}
+.modal {
+  background: var(--ghu-canvas-default);
+  color: var(--ghu-fg-default);
+  border: 1px solid var(--ghu-border-default);
+  border-radius: var(--ghu-radius-md);
+  width: min(720px, 94vw);
+  max-height: 88vh;
+  overflow: auto;
+  box-shadow: 0 8px 24px rgba(31, 35, 40, 0.2);
+}
+.modalHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--ghu-border-muted);
+}
+.modalTitle {
+  font-size: 16px;
+  margin: 0;
+}
+.modalClose {
+  background: transparent;
+  border: 0;
+  color: var(--ghu-fg-muted);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+.modalBody {
+  padding: 16px;
+}
+
+@keyframes ghuFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}

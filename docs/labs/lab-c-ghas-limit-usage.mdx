@@ -1,0 +1,44 @@
+---
+slug: /labs/lab-c-ghas-limit-usage
+title: Lab C — GHAS limit-usage cap
+sidebar_label: Lab C · GHAS limit-usage
+description: Configure a GHAS Code Security budget with Limit usage enforcement and confirm that new repo enablement is blocked while existing repo scanning continues. ~20 minutes.
+---
+
+import BudgetSimulator from '@site/src/components/sim/BudgetSimulator';
+import {LabVerifier} from '@site/src/components/sim/LabVerifier';
+
+# Lab C — GHAS limit-usage cap
+
+## Scenario
+
+**Fintech Co** has GHAS Code Security running on 5 critical repos in the `payments` org — already **`$150` of pre-recorded committer spend** (open the **Usage** tab to see it). The security team wants to **prevent more repos from enabling GHAS** without disabling protection on any of the existing 5.
+
+The right tool: a **SKU-level budget** on `ghas-code-security.committer` with the **Limit usage when budget limit is reached** enforcement.
+
+## Your tasks
+
+1. **Create the cap.** Open the **Budgets and alerts** tab and create a **SKU-level** budget:
+   - Product: **GitHub Code Security**
+   - SKU: **Active committer**
+   - Scope: **Organization** → `payments`
+   - Amount: a small number (the scenario is pre-loaded with `$150` of committer spend, so any cap from `$1` to about `$140` will be over 100 % immediately)
+   - Enforcement: **Limit usage when budget limit is reached** (the GHAS-only option — only appears once you pick a GHAS SKU)
+2. **Confirm metered spend still flows.** Click **`GHAS committer`** once. The budget shows over 100 % but the click still added an event to the **Usage** table — that's *Limit usage* doing exactly what it should: blocking *new repo enablement*, not metered spend on existing committers.
+3. **Compare with Stop usage.** Look back at [Ch 9 · Alerts and hard stops](/budgets/alerts-hard-stops): for non-GHAS products, *Stop usage* would block this metered event with a danger banner. GHAS deliberately doesn't because the committer-month cost is *already incurred* by the time GitHub processes the event — there's nothing to "stop".
+
+<BudgetSimulator scenario="lab-c" />
+
+## Verify
+
+<LabVerifier labId="lab-c" />
+
+## Debrief
+
+- **GHAS has unique billing semantics.** Existing committers are billed retroactively over the 90-day window; the cost is already incurred by the time the meter event lands.
+- **Limit usage is the security-team default.** Fails closed for *new growth*, fails open for *existing posture* — exactly what you want.
+- **Communicate the cap.** When new repo onboarding to GHAS is blocked, developers see an error on the *Settings → Code Security* page. Make sure the alert recipient list includes someone the team can ping to raise the cap.
+
+## Reading time
+
+~20 minutes.

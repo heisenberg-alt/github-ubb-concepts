@@ -1,0 +1,122 @@
+---
+slug: /budgets/cost-centers
+title: Chapter 8 — Cost centers
+sidebar_label: 8 · Cost centers
+description: Modeling your org structure with cost centers for chargeback, scoped budgets, and tidy reporting.
+---
+
+import BudgetSimulator from '@site/src/components/sim/BudgetSimulator';
+
+# Chapter 8 — Cost centers
+
+A **cost center** is a billing group that spans one or more orgs (and the users inside them). It exists for three reasons:
+
+1. **Chargeback & showback** — finance can see who spent what without re-running queries every month.
+2. **Scoped budgets** — a budget can target a cost center directly, so a team's runaway agent doesn't burn the whole enterprise.
+3. **Cost-center exclusion** — a cost center can be marked to **not** count against the enterprise spending limit, useful for an R&D group with its own approval.
+
+## Cost center vs organization — what's different
+
+| Capability | Organization | Cost center |
+| --- | :---: | :---: |
+| Holds repos | <span class="ghu-tag ghu-tag--yes">Yes</span> | <span class="ghu-tag ghu-tag--no">No</span> <span class="ghu-tag ghu-tag--no">holds orgs</span> |
+| Holds members directly | <span class="ghu-tag ghu-tag--yes">Yes</span> | <span class="ghu-tag ghu-tag--yes">Yes</span> <span class="ghu-tag ghu-tag--accent">direct or via org</span> |
+| Owns Copilot licenses | <span class="ghu-tag ghu-tag--yes">Yes</span> | <span class="ghu-tag ghu-tag--limited">When assigned directly</span> |
+| Can have product / SKU budgets | <span class="ghu-tag ghu-tag--yes">Yes</span> | <span class="ghu-tag ghu-tag--yes">Yes</span> |
+| Can have bundled AI-credit budgets | <span class="ghu-tag ghu-tag--yes">Yes</span> | <span class="ghu-tag ghu-tag--yes">Yes</span> |
+| Affected by *Stop usage* enforcement | <span class="ghu-tag ghu-tag--yes">Yes</span> | <span class="ghu-tag ghu-tag--yes">Yes</span> <span class="ghu-tag ghu-tag--limited">ULB always stops</span> |
+| Visible in **AI usage** + **Licensing** reports | <span class="ghu-tag ghu-tag--yes">Yes</span> | <span class="ghu-tag ghu-tag--yes">Yes</span> |
+| Can be excluded from the enterprise spending limit | <span class="ghu-tag ghu-tag--no">No</span> | <span class="ghu-tag ghu-tag--yes">Yes</span> |
+
+## Four common modeling patterns
+
+<figure class="ghd">
+  <svg viewBox="0 0 960 240" class="ghd__svg" role="img" aria-label="Four cost-center patterns: by department, by product line, by environment, hybrid">
+    <rect x="10"  y="10" width="220" height="220" rx="8" class="ghd-group" />
+    <text x="120" y="34" text-anchor="middle" class="ghd-text ghd-text--title ghd-text--accent">Pattern A</text>
+    <text x="120" y="52" text-anchor="middle" class="ghd-text ghd-text--muted">By department</text>
+    <rect x="30"  y="70"  width="180" height="36" rx="6" class="ghd-box ghd-box--accent" />
+    <text x="120" y="93"  text-anchor="middle" class="ghd-text">Engineering CC</text>
+    <rect x="30"  y="116" width="180" height="36" rx="6" class="ghd-box ghd-box--accent" />
+    <text x="120" y="139" text-anchor="middle" class="ghd-text">Data CC</text>
+    <rect x="30"  y="162" width="180" height="36" rx="6" class="ghd-box ghd-box--accent" />
+    <text x="120" y="185" text-anchor="middle" class="ghd-text">Marketing-tech CC</text>
+
+    <rect x="250" y="10" width="220" height="220" rx="8" class="ghd-group" />
+    <text x="360" y="34" text-anchor="middle" class="ghd-text ghd-text--title ghd-text--success">Pattern B</text>
+    <text x="360" y="52" text-anchor="middle" class="ghd-text ghd-text--muted">By product line</text>
+    <rect x="270" y="70"  width="180" height="36" rx="6" class="ghd-box ghd-box--success" />
+    <text x="360" y="93"  text-anchor="middle" class="ghd-text">Storefront CC</text>
+    <rect x="270" y="116" width="180" height="36" rx="6" class="ghd-box ghd-box--success" />
+    <text x="360" y="139" text-anchor="middle" class="ghd-text">Fulfilment CC</text>
+    <rect x="270" y="162" width="180" height="36" rx="6" class="ghd-box ghd-box--success" />
+    <text x="360" y="185" text-anchor="middle" class="ghd-text">Payments CC</text>
+
+    <rect x="490" y="10" width="220" height="220" rx="8" class="ghd-group" />
+    <text x="600" y="34" text-anchor="middle" class="ghd-text ghd-text--title ghd-text--attention">Pattern C</text>
+    <text x="600" y="52" text-anchor="middle" class="ghd-text ghd-text--muted">By environment</text>
+    <rect x="510" y="70"  width="180" height="36" rx="6" class="ghd-box ghd-box--attention" />
+    <text x="600" y="93"  text-anchor="middle" class="ghd-text">Prod CC</text>
+    <rect x="510" y="116" width="180" height="36" rx="6" class="ghd-box ghd-box--attention" />
+    <text x="600" y="139" text-anchor="middle" class="ghd-text">Pre-prod CC</text>
+    <rect x="510" y="162" width="180" height="36" rx="6" class="ghd-box ghd-box--attention" />
+    <text x="600" y="185" text-anchor="middle" class="ghd-text">Sandbox CC</text>
+
+    <rect x="730" y="10" width="220" height="220" rx="8" class="ghd-group" />
+    <text x="840" y="34" text-anchor="middle" class="ghd-text ghd-text--title ghd-text--danger">Pattern D</text>
+    <text x="840" y="52" text-anchor="middle" class="ghd-text ghd-text--muted">Hybrid (dept × env)</text>
+    <rect x="750" y="70"  width="180" height="36" rx="6" class="ghd-box ghd-box--danger" />
+    <text x="840" y="93"  text-anchor="middle" class="ghd-text">Eng · Prod</text>
+    <rect x="750" y="116" width="180" height="36" rx="6" class="ghd-box ghd-box--danger" />
+    <text x="840" y="139" text-anchor="middle" class="ghd-text">Eng · Dev</text>
+    <rect x="750" y="162" width="180" height="36" rx="6" class="ghd-box ghd-box--danger" />
+    <text x="840" y="185" text-anchor="middle" class="ghd-text">Data · Prod</text>
+  </svg>
+  <figcaption class="ghd__cap">Pick one axis and stick to it — hybrid (D) is powerful but creates matrix explosion.</figcaption>
+</figure>
+
+| Pattern | Use when | Watch out for |
+| --- | --- | --- |
+| **By department** | You want finance-team friendly chargeback aligned to GL codes | A repo owned by Eng but used by Marketing shows up under Eng |
+| **By product line** | Cost per product is the question execs ask | Cross-product platform repos need a home |
+| **By environment** | Different funding sources for prod vs dev | High-volume devs can blow through dev CC fast |
+| **Hybrid (dept × env)** | Large enterprises with both axes | Combinatorial explosion — keep the matrix small |
+
+## The "single license per user" rule
+
+> If a user receives Copilot licenses from multiple orgs, GitHub picks one org **at random** each billing cycle to bill the seat. The user's spend then counts against a different org's budget month-to-month, making enforcement unpredictable.
+
+To avoid that: assign each user a single license through one org, or **assign users directly to a cost center** (cost-center direct assignment overrides the random pick).
+
+## Cost-center exclusion
+
+A cost center can be marked **excluded** from the enterprise budget. Then its metered spend:
+
+- **Still counts** against its own cost-center budget (if any).
+- **Does not count** against the enterprise spending limit.
+- **Cannot be hard-stopped** by the enterprise budget.
+
+Use this for an R&D group with separate funding, or a vendor cost center where the enterprise doesn't want to vouch for spend.
+
+## Try it
+
+The simulator below is pre-loaded with **Northwind** — 4 orgs grouped into 3 cost centers, 5 users, and two pre-created cost-center scope budgets (`$50` Engineering Actions hard-stop, `$10` Data AI credits hard-stop).
+
+Open the **Cost centers** tab in the simulator sidebar to see the org-to-CC mapping and which budgets sit at each cost center.
+
+<BudgetSimulator scenario="ch08" />
+
+## Suggested experiments
+
+1. Click **Cost centers** in the simulator sidebar to see Northwind's structure.
+2. Click **Actions · 96-core × 10 min** a few times — every event attributes to the first org (`platform` in `Engineering`) and counts toward the `Engineering Actions` budget. Watch the progress bar climb.
+3. Switch to **Budgets and alerts** and create a new **product-level Actions budget** scoped to the `Data & Analytics` cost center. Send a few Actions clicks (still attributed to `platform`) — confirm the Data CC budget is **not** affected, because the event came from an org in a different cost center.
+4. Create a **bundled AI credits user budget** on `alex` of `$1`. Send a few **Chat · Claude Opus 4.7 (27×)** prompts and observe the user-level hard stop, while the Engineering CC budget for Actions is untouched.
+
+## Reading time
+
+~12 minutes.
+
+## Coming next
+
+[Chapter 9 · Alerts and hard stops](/budgets/alerts-hard-stops) — the cascade at 75 / 90 / 100 %, "Stop usage" vs "Limit usage", and why user-level budgets ignore both.

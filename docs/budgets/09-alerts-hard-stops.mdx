@@ -1,0 +1,130 @@
+---
+slug: /budgets/alerts-hard-stops
+title: Chapter 9 — Alerts, hard stops, and the GHAS caveat
+sidebar_label: 9 · Alerts & hard stops
+description: How the 75 / 90 / 100% cascade fires, the difference between "Stop usage" and "Limit usage", and why user-level budgets always hard-stop.
+---
+
+import BudgetSimulator from '@site/src/components/sim/BudgetSimulator';
+
+# Chapter 9 — Alerts, hard stops, and the GHAS caveat
+
+Every budget has two independent dials:
+
+1. **Alerts** — *when* to notify someone.
+2. **Enforcement** — *what to do* at 100 %.
+
+You can turn either on or off independently. Most useful combos pair them.
+
+## The alert cascade
+
+GitHub fires alerts at **75 %**, **90 %**, and **100 %** of any budget that has alerts enabled. Each alert is sent **once per threshold per billing cycle** — repeated reads of the same threshold do not re-send.
+
+<figure class="ghd">
+  <svg viewBox="0 0 1080 220" class="ghd__svg" role="img" aria-label="Alert cascade: 75%, 90%, and 100% thresholds, resetting each cycle">
+    <defs>
+      <marker id="ah-c9a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L9,5 L0,10 z" class="ghd-arrow" /></marker>
+      <marker id="ah-c9w" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L9,5 L0,10 z" class="ghd-arrow" /></marker>
+    </defs>
+
+    <rect x="20"  y="70"  width="180" height="80" rx="6" class="ghd-box ghd-box--success" />
+    <text x="110" y="100" text-anchor="middle" class="ghd-text ghd-text--title">&lt; 75 % spent</text>
+    <text x="110" y="122" text-anchor="middle" class="ghd-text ghd-text--muted">healthy</text>
+
+    <rect x="260" y="70"  width="220" height="80" rx="6" class="ghd-box ghd-box--attention" />
+    <text x="370" y="100" text-anchor="middle" class="ghd-text ghd-text--title ghd-text--attention">75 % alert sent</text>
+    <text x="370" y="122" text-anchor="middle" class="ghd-text ghd-text--muted">email + in-product banner</text>
+
+    <rect x="540" y="70"  width="220" height="80" rx="6" class="ghd-box ghd-box--attention" />
+    <text x="650" y="100" text-anchor="middle" class="ghd-text ghd-text--title ghd-text--attention">90 % alert</text>
+    <text x="650" y="122" text-anchor="middle" class="ghd-text ghd-text--muted">escalate</text>
+
+    <rect x="820" y="70"  width="240" height="80" rx="6" class="ghd-box ghd-box--danger" />
+    <text x="940" y="100" text-anchor="middle" class="ghd-text ghd-text--title ghd-text--danger">100 % alert</text>
+    <text x="940" y="122" text-anchor="middle" class="ghd-text ghd-text--muted">enforce or accrue</text>
+
+    <path d="M 200 110 L 256 110" class="ghd-edge" marker-end="url(#ah-c9a)" />
+    <path d="M 480 110 L 536 110" class="ghd-edge" marker-end="url(#ah-c9a)" />
+    <path d="M 760 110 L 816 110" class="ghd-edge" marker-end="url(#ah-c9a)" />
+
+    <text x="228" y="100" text-anchor="middle" class="ghd-text ghd-text--sm ghd-text--muted">crosses 75 %</text>
+    <text x="508" y="100" text-anchor="middle" class="ghd-text ghd-text--sm ghd-text--muted">crosses 90 %</text>
+    <text x="788" y="100" text-anchor="middle" class="ghd-text ghd-text--sm ghd-text--muted">crosses 100 %</text>
+
+    <path d="M 940 150 C 940 195 540 195 110 195 L 110 154" class="ghd-edge ghd-edge--dashed" marker-end="url(#ah-c9w)" />
+    <text x="525" y="212" text-anchor="middle" class="ghd-text ghd-text--sm ghd-text--muted" font-style="italic">new billing cycle — thresholds re-arm</text>
+  </svg>
+  <figcaption class="ghd__cap">Each threshold fires once per cycle. The dashed return is the monthly reset.</figcaption>
+</figure>
+
+Each alert email lists:
+
+- The budget name, amount, and current spend.
+- Which scope it covers.
+- The list of **alert recipients** you configured.
+
+If you don't configure recipients, the alert still appears as an in-product banner for admins who can see the Budgets page — but no email goes out, which is usually a bug, not a feature.
+
+## Included-usage alerts
+
+Separate from budget alerts, GitHub can email you when your **plan-included quota** reaches **90 %** and **100 %** during a cycle. These are about the *free* portion of your plan running out — not about overage spending.
+
+The included-usage alert covers these 8 products specifically:
+
+- GitHub Actions **minutes**
+- GitHub Actions **storage**
+- GitHub Packages **bandwidth**
+- GitHub Packages **storage**
+- Git Large File Storage **bandwidth**
+- Git Large File Storage **storage**
+- GitHub Codespaces **core hours**
+- GitHub Codespaces **storage**
+
+It does **not** cover AI credit pool depletion — that's tracked by your AI credit budgets.
+
+You opt in/out at:
+
+- **Personal** account: `github.com/settings/billing` → **Budgets and alerts** → *Included usage alerts*.
+- **Org / enterprise**: the same toggle, scoped to the entity.
+
+## Enforcement modes
+
+| Mode | What happens at 100 % | Where it applies |
+| --- | --- | --- |
+| **Off** *(monitor-only)* | Alerts fire; usage continues; charges keep accruing | Any budget (the default when you don't tick a box) |
+| **Stop usage when budget limit is reached** | Hard stop — further usage is blocked until the next cycle or a budget bump | Metered cost-center, org, and enterprise budgets — and product/SKU budgets at those scopes |
+| **Limit usage when budget limit is reached** | Blocks **new** GHAS enablement; existing GHAS-on repos keep scanning | **GHAS SKU budgets only** |
+| **Always** | Hard stop, no opt-out | **User-level budgets** — they cannot be set to monitor-only |
+
+:::caution Three rules people get wrong
+1. **User-level budgets always hard-stop.** The toggle is greyed out on user-level budgets in the real UI for that reason.
+2. **GHAS "Limit usage" does NOT stop billed usage.** It stops *new* repos from enabling Code Security or Secret Protection. Repos already protected keep being protected (and keep being billed). This is the right default for security teams.
+3. **A $0 budget is a hard block.** Useful for explicitly disabling a feature for a user or team without taking away their license.
+:::
+
+## Try it
+
+The simulator below is pre-loaded with three pre-configured budgets, each ready to fire alerts on a single click:
+
+| Budget | Type | Scope | Amount | Enforcement | Pre-loaded spend |
+| --- | --- | --- | --- | --- | --- |
+| **Monitor-only org budget** | AI credits bundle | Org `storefront` | `$1` | Monitor only | `$0.60` (60 %) |
+| **Hard-stop user budget** | AI credits bundle | User `@mona` | `$1` | Monitor only (but user-level always hard-stops) | `$0.60` (60 %) |
+| **GHAS committers — limit usage** | SKU `ghas-code-security.committer` | Org `storefront` | `$30` | Limit usage | `$30` (100 %) |
+
+<BudgetSimulator scenario="ch09" />
+
+## Suggested experiments
+
+1. Click **Chat · Claude Opus 4.7 (27×)** **once**. Spend per click: `1 × 27 × $0.01 = $0.27`. The monitor-only org budget jumps from `60% → 87%` (no alert yet, between 75 and 90); the user budget jumps too. Click **again** — both cross 90 %.
+2. Click **Chat · Claude Opus 4.7 (27×)** a third time. The user budget passes `100 %` and the next prompt is **blocked**, even though monitor-only enforcement is "on" — proving the user-level always-hard-stop rule.
+3. Click **GHAS committer** several times. The SKU budget shows `> 100 %` but **each click still adds spend** — *Limit usage* enforcement does not block metered events. (In the real product, the cap blocks *new repo enablement*, not metered scanning of existing repos.)
+4. Reset the scenario and add a **cost-center** AI credit budget with *Stop usage* enabled, at `$0.30`. Send chat prompts and watch the hard stop kick in at exactly the right credit count.
+
+## Reading time
+
+~10 minutes.
+
+## Coming next
+
+[Chapter 10 · Budget patterns & anti-patterns](/budgets/patterns-anti-patterns) — battle-tested layouts that work, and the overlap pitfall that confuses every new admin.

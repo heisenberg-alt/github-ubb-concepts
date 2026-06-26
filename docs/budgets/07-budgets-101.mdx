@@ -1,0 +1,258 @@
+---
+slug: /budgets/budgets-101
+title: Chapter 7 — Budgets 101
+sidebar_label: 7 · Budgets 101
+description: Budget types, scopes, alert thresholds, evaluation order, and the "lowest remaining headroom wins" rule.
+---
+
+import BudgetSimulator from '@site/src/components/sim/BudgetSimulator';
+
+# Chapter 7 — Budgets 101
+
+A **budget** is a spending cap with four moving parts:
+
+1. **Type** — what kind of spend it caps.
+2. **Scope** — whose spend it caps.
+3. **Amount** — the cap in USD.
+4. **Enforcement** — alerts only, hard stop, or limit-usage (GHAS).
+
+## Budget types
+
+| Type | Caps spend on… | Use it for |
+| --- | --- | --- |
+| **Product-level** | One whole product (e.g. *Codespaces*) | Coarse caps where you don't care which SKU is burning the money |
+| **SKU-level** | One SKU within a product (e.g. *Codespaces storage*) | Targeting the one SKU that's running away |
+| **Bundled AI credits** | All AI-credit SKUs together (Copilot, Spark, Copilot cloud agent) | The default for governing total AI spend |
+
+## Scopes
+
+A budget watches usage from one of five scopes:
+
+- **Enterprise** — every org, every repo, every cost center.
+- **Organization** — one org and the repos inside it.
+- **Repository** — one repo only.
+- **Cost center** — the orgs assigned to that cost center.
+- **User** — one person's AI-credit spend (AI-credit budgets only).
+
+## Alerts and enforcement
+
+Every budget can fire **75 / 90 / 100 %** alerts (email + in-product banner) to a list of recipients you choose. Separately, you decide what happens at 100 %:
+
+| Enforcement | Behavior |
+| --- | --- |
+| **Monitor only** | Alerts only. Usage continues. |
+| **Stop usage when budget limit is reached** | Hard stop on metered usage. |
+| **Limit usage when budget limit is reached** | **GHAS only.** Blocks *new* repo enablement; existing repos keep working. |
+
+## How a request flows through budgets
+
+The mental model that surprises people: AI-credit features have a **two-phase** lifecycle. Other UBB products (Actions, Codespaces, GHAS) are simpler.
+
+### For AI-credit features (Copilot, Spark, Copilot cloud agent)
+
+<figure class="ghd">
+  <svg viewBox="0 0 900 800" class="ghd__svg" role="img" aria-label="AI-credit evaluation order from user prompt down through ULB, pool, policy, metered, cost-center/org/enterprise, stop-usage">
+    <defs>
+      <marker id="ah-c7a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L9,5 L0,10 z" class="ghd-arrow" /></marker>
+      <marker id="ah-c7s" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L9,5 L0,10 z" class="ghd-arrow--success" /></marker>
+      <marker id="ah-c7d" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L9,5 L0,10 z" class="ghd-arrow--danger" /></marker>
+    </defs>
+
+    <rect x="300" y="20"  width="300" height="48" rx="6" class="ghd-box ghd-box--accent" />
+    <text x="450" y="49"  text-anchor="middle" class="ghd-text ghd-text--title">User triggers a Copilot prompt</text>
+
+    <rect x="300" y="98"  width="300" height="60" rx="6" class="ghd-box" />
+    <text x="450" y="122" text-anchor="middle" class="ghd-text ghd-text--title">User-level budget</text>
+    <text x="450" y="142" text-anchor="middle" class="ghd-text ghd-text--muted">remaining?</text>
+
+    <rect x="640" y="106" width="240" height="44" rx="6" class="ghd-box ghd-box--danger" />
+    <text x="760" y="123" text-anchor="middle" class="ghd-text ghd-text--title ghd-text--danger">Blocked by ULB</text>
+    <text x="760" y="140" text-anchor="middle" class="ghd-text ghd-text--muted">always hard-stops</text>
+
+    <rect x="300" y="198" width="300" height="60" rx="6" class="ghd-box" />
+    <text x="450" y="222" text-anchor="middle" class="ghd-text ghd-text--title">Shared AI-credit pool</text>
+    <text x="450" y="242" text-anchor="middle" class="ghd-text ghd-text--muted">has credits?</text>
+
+    <rect x="640" y="206" width="240" height="44" rx="6" class="ghd-box ghd-box--success" />
+    <text x="760" y="223" text-anchor="middle" class="ghd-text ghd-text--title ghd-text--success">Served from pool</text>
+    <text x="760" y="240" text-anchor="middle" class="ghd-text ghd-text--muted">no extra charge</text>
+
+    <rect x="300" y="298" width="300" height="60" rx="6" class="ghd-box" />
+    <text x="450" y="322" text-anchor="middle" class="ghd-text ghd-text--title">Paid additional usage</text>
+    <text x="450" y="342" text-anchor="middle" class="ghd-text ghd-text--muted">policy allowed?</text>
+
+    <rect x="640" y="306" width="240" height="44" rx="6" class="ghd-box ghd-box--danger" />
+    <text x="760" y="323" text-anchor="middle" class="ghd-text ghd-text--title ghd-text--danger">Blocked</text>
+    <text x="760" y="340" text-anchor="middle" class="ghd-text ghd-text--muted">wait for next cycle</text>
+
+    <rect x="300" y="398" width="300" height="60" rx="6" class="ghd-box ghd-box--attention" />
+    <text x="450" y="422" text-anchor="middle" class="ghd-text ghd-text--title">Charge at $0.01 / credit</text>
+    <text x="450" y="442" text-anchor="middle" class="ghd-text ghd-text--muted">then check CC · org · enterprise</text>
+
+    <rect x="300" y="498" width="300" height="60" rx="6" class="ghd-box" />
+    <text x="450" y="522" text-anchor="middle" class="ghd-text ghd-text--title">CC / org / enterprise budget</text>
+    <text x="450" y="542" text-anchor="middle" class="ghd-text ghd-text--muted">remaining?</text>
+
+    <rect x="640" y="506" width="240" height="44" rx="6" class="ghd-box ghd-box--success" />
+    <text x="760" y="523" text-anchor="middle" class="ghd-text ghd-text--title ghd-text--success">Charged</text>
+    <text x="760" y="540" text-anchor="middle" class="ghd-text ghd-text--muted">to that budget</text>
+
+    <rect x="300" y="598" width="300" height="60" rx="6" class="ghd-box" />
+    <text x="450" y="622" text-anchor="middle" class="ghd-text ghd-text--title">Stop usage when</text>
+    <text x="450" y="642" text-anchor="middle" class="ghd-text ghd-text--muted">limit reached?</text>
+
+    <rect x="30"  y="706" width="240" height="44" rx="6" class="ghd-box ghd-box--danger" />
+    <text x="150" y="723" text-anchor="middle" class="ghd-text ghd-text--title ghd-text--danger">Blocked</text>
+    <text x="150" y="740" text-anchor="middle" class="ghd-text ghd-text--muted">stop-usage on</text>
+
+    <rect x="640" y="706" width="240" height="44" rx="6" class="ghd-box ghd-box--attention" />
+    <text x="760" y="723" text-anchor="middle" class="ghd-text ghd-text--title ghd-text--attention">Charges accrue</text>
+    <text x="760" y="740" text-anchor="middle" class="ghd-text ghd-text--muted">monitor-only</text>
+
+    <path d="M 450 68  L 450 94"  class="ghd-edge" marker-end="url(#ah-c7a)" />
+    <path d="M 450 158 L 450 194" class="ghd-edge ghd-edge--success" marker-end="url(#ah-c7s)" />
+    <path d="M 600 128 L 636 128" class="ghd-edge ghd-edge--danger" marker-end="url(#ah-c7d)" />
+    <path d="M 450 258 L 450 294" class="ghd-edge" marker-end="url(#ah-c7a)" />
+    <path d="M 600 228 L 636 228" class="ghd-edge ghd-edge--success" marker-end="url(#ah-c7s)" />
+    <path d="M 450 358 L 450 394" class="ghd-edge ghd-edge--success" marker-end="url(#ah-c7s)" />
+    <path d="M 600 328 L 636 328" class="ghd-edge ghd-edge--danger" marker-end="url(#ah-c7d)" />
+    <path d="M 450 458 L 450 494" class="ghd-edge" marker-end="url(#ah-c7a)" />
+    <path d="M 450 558 L 450 594" class="ghd-edge" marker-end="url(#ah-c7a)" />
+    <path d="M 600 528 L 636 528" class="ghd-edge ghd-edge--success" marker-end="url(#ah-c7s)" />
+    <path d="M 380 658 L 380 685 L 150 685 L 150 702" class="ghd-edge ghd-edge--danger" marker-end="url(#ah-c7d)" />
+    <path d="M 520 658 L 520 685 L 760 685 L 760 702" class="ghd-edge" marker-end="url(#ah-c7a)" />
+
+    <text x="460" y="183" class="ghd-text ghd-text--sm ghd-text--success">yes</text>
+    <text x="610" y="120" class="ghd-text ghd-text--sm ghd-text--danger">no</text>
+    <text x="460" y="283" class="ghd-text ghd-text--sm">no</text>
+    <text x="610" y="220" class="ghd-text ghd-text--sm ghd-text--success">yes</text>
+    <text x="460" y="383" class="ghd-text ghd-text--sm ghd-text--success">yes</text>
+    <text x="610" y="320" class="ghd-text ghd-text--sm ghd-text--danger">no</text>
+    <text x="460" y="583" class="ghd-text ghd-text--sm">no</text>
+    <text x="610" y="520" class="ghd-text ghd-text--sm ghd-text--success">yes</text>
+    <text x="258" y="678" class="ghd-text ghd-text--sm ghd-text--danger">yes</text>
+    <text x="530" y="678" class="ghd-text ghd-text--sm ghd-text--attention">no</text>
+  </svg>
+  <figcaption class="ghd__cap">AI-credit evaluation order — ULB first (always hard-stops), then pool, then metered with policy + scope budgets.</figcaption>
+</figure>
+
+### For other metered products (Actions, Codespaces, Packages, LFS)
+
+<figure class="ghd">
+  <svg viewBox="0 0 920 460" class="ghd__svg" role="img" aria-label="Non-AI eval order: included quota first, then product or SKU budget, then enterprise spending limit">
+    <defs>
+      <marker id="ah-c7b" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L9,5 L0,10 z" class="ghd-arrow" /></marker>
+      <marker id="ah-c7bs" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L9,5 L0,10 z" class="ghd-arrow--success" /></marker>
+      <marker id="ah-c7bd" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L9,5 L0,10 z" class="ghd-arrow--danger" /></marker>
+    </defs>
+
+    <rect x="20"  y="180" width="160" height="60" rx="6" class="ghd-box ghd-box--attention" />
+    <text x="100" y="206" text-anchor="middle" class="ghd-text ghd-text--title">Workflow job /</text>
+    <text x="100" y="224" text-anchor="middle" class="ghd-text ghd-text--title">codespace start</text>
+
+    <rect x="220" y="180" width="200" height="60" rx="6" class="ghd-box" />
+    <text x="320" y="206" text-anchor="middle" class="ghd-text ghd-text--title">Included plan quota</text>
+    <text x="320" y="224" text-anchor="middle" class="ghd-text ghd-text--muted">remaining?</text>
+
+    <rect x="220" y="40"  width="200" height="60" rx="6" class="ghd-box ghd-box--success" />
+    <text x="320" y="66"  text-anchor="middle" class="ghd-text ghd-text--title ghd-text--success">Served from quota</text>
+    <text x="320" y="84"  text-anchor="middle" class="ghd-text ghd-text--muted">no charge</text>
+
+    <rect x="460" y="180" width="200" height="60" rx="6" class="ghd-box" />
+    <text x="560" y="206" text-anchor="middle" class="ghd-text ghd-text--title">Product / SKU budget</text>
+    <text x="560" y="224" text-anchor="middle" class="ghd-text ghd-text--muted">at this scope?</text>
+
+    <rect x="700" y="180" width="200" height="60" rx="6" class="ghd-box ghd-box--success" />
+    <text x="800" y="206" text-anchor="middle" class="ghd-text ghd-text--title ghd-text--success">Metered</text>
+    <text x="800" y="224" text-anchor="middle" class="ghd-text ghd-text--muted">charged to budget</text>
+
+    <rect x="460" y="40"  width="200" height="60" rx="6" class="ghd-box ghd-box--neutral" />
+    <text x="560" y="66"  text-anchor="middle" class="ghd-text ghd-text--title">Enterprise limit</text>
+    <text x="560" y="84"  text-anchor="middle" class="ghd-text ghd-text--muted">applies</text>
+
+    <rect x="460" y="320" width="200" height="60" rx="6" class="ghd-box" />
+    <text x="560" y="346" text-anchor="middle" class="ghd-text ghd-text--title">Stop usage on?</text>
+    <text x="560" y="364" text-anchor="middle" class="ghd-text ghd-text--muted">budget exhausted</text>
+
+    <rect x="220" y="388" width="200" height="50" rx="6" class="ghd-box ghd-box--danger" />
+    <text x="320" y="411" text-anchor="middle" class="ghd-text ghd-text--title ghd-text--danger">Blocked</text>
+    <text x="320" y="428" text-anchor="middle" class="ghd-text ghd-text--muted">stop-usage on</text>
+
+    <rect x="700" y="388" width="200" height="50" rx="6" class="ghd-box ghd-box--attention" />
+    <text x="800" y="411" text-anchor="middle" class="ghd-text ghd-text--title ghd-text--attention">Charges accrue</text>
+    <text x="800" y="428" text-anchor="middle" class="ghd-text ghd-text--muted">monitor-only</text>
+
+    <path d="M 180 210 L 216 210" class="ghd-edge" marker-end="url(#ah-c7b)" />
+    <path d="M 320 180 L 320 104" class="ghd-edge ghd-edge--success" marker-end="url(#ah-c7bs)" />
+    <path d="M 420 210 L 456 210" class="ghd-edge" marker-end="url(#ah-c7b)" />
+    <path d="M 560 180 L 560 104" class="ghd-edge ghd-edge--dashed" marker-end="url(#ah-c7b)" />
+    <path d="M 660 210 L 696 210" class="ghd-edge ghd-edge--success" marker-end="url(#ah-c7bs)" />
+    <path d="M 560 240 L 560 316" class="ghd-edge" marker-end="url(#ah-c7b)" />
+    <path d="M 460 350 L 420 388" class="ghd-edge ghd-edge--danger" marker-end="url(#ah-c7bd)" />
+    <path d="M 660 350 L 700 388" class="ghd-edge" marker-end="url(#ah-c7b)" />
+
+    <text x="330" y="170" class="ghd-text ghd-text--sm ghd-text--success">yes</text>
+    <text x="432" y="202" class="ghd-text ghd-text--sm">no</text>
+    <text x="570" y="170" class="ghd-text ghd-text--sm ghd-text--muted">no budget</text>
+    <text x="672" y="202" class="ghd-text ghd-text--sm ghd-text--success">yes &amp; ok</text>
+    <text x="570" y="285" class="ghd-text ghd-text--sm">exhausted</text>
+    <text x="410" y="376" class="ghd-text ghd-text--sm ghd-text--danger">yes</text>
+    <text x="678" y="376" class="ghd-text ghd-text--sm ghd-text--attention">no</text>
+  </svg>
+  <figcaption class="ghd__cap">Non-AI products: included quota first, then product/SKU budget, then enterprise spending limit. No shared pool.</figcaption>
+</figure>
+
+## The "lowest remaining headroom wins" rule
+
+When multiple budgets *could* apply to the same event (e.g. a per-user budget + an org budget + an enterprise budget), the request is blocked by **whichever budget has the least remaining headroom first** — not by a strict scope hierarchy.
+
+That is why a user with `$5` left on their personal budget can still be blocked **by the enterprise budget** if it only has `$1` left.
+
+:::caution Two rules to remember
+1. **User-level budgets always hard-stop.** Even if you didn't tick *Stop usage*. A `$0` user-level budget blocks immediately.
+2. **Cost-center / org / enterprise budgets only matter in the *metered* phase** — after the shared AI-credit pool is exhausted. They do not affect how much a user can draw from the pool itself.
+:::
+
+:::note Three operational gotchas worth knowing
+- **A new budget only counts usage from its creation date forward.** If you create a budget mid-cycle on a team that's already burning, you may exceed the new budget in its first cycle even with *Stop usage* enabled. Budget the *current cycle's* remaining headroom, not the full month.
+- **Enterprise budget vs your total bill.** The enterprise budget caps **metered overage only** — not license fees. Real GitHub doc example: 400 Copilot Business seats at `$19` = `$7,600` in license fees; a `$5,000` enterprise budget = max bill `$12,600`, **not** `$5,000`.
+- **Universal ULB user records appear gradually.** GitHub creates each user's ULB record the first time they consume AI credits, so the per-user list in *Budgets and alerts* populates over the cycle rather than all at once. For a full licensed-user view, use the **AI usage** or **Licensing** pages.
+- **Hard ceiling**: max **10,000 budgets** per account.
+:::
+
+## A note about model multipliers
+
+You'll see numbers like `0.33×` (GPT-5 mini) up to `27×` (Claude Opus 4.7) on Copilot models. These multipliers are a **legacy concept** from the request-based billing model used before June 1, 2026 — they still apply to Copilot Pro / Pro+ subscribers who stayed on annual request-based billing.
+
+Under UBB, model cost is **token-based**: input + output + cached tokens, priced per-token by model, converted to AI credits (`1 credit = $0.01 USD`). The simulator below uses multipliers as a teaching shorthand because they map cleanly to "how many credits per prompt" — the real billing engine is token-accurate.
+
+## Try it
+
+The simulator below is pre-loaded with "Octo Industries" — two orgs, two cost centers, three users, and a `$20` org-scope AI credits budget set to **monitor only**. Click **New budget**, then use the controls strip at the bottom to send meter events and watch alerts and hard stops fire.
+
+<BudgetSimulator scenario="ch07" />
+
+:::note What this simulator simplifies
+- **No pool phase.** Real UBB serves AI-credit requests from a shared monthly pool (1,900 credits/user for Copilot Business, 3,900 for Copilot Enterprise) before any metered charge happens. The simulator skips the pool and charges every event directly so you can watch budgets burn down in seconds, not days.
+- **Per-prompt multipliers** instead of token-based pricing. See the note above.
+- **No "lowest headroom wins" cross-scope comparison.** The simulator processes budgets in scope order (user → CC → org → enterprise) and stops at the first hard-stop hit. Real GitHub picks the budget with the least headroom across the whole tree — usually the same outcome, but not always.
+- **No cost-center exclusion** — real cost centers can be marked to not count against the enterprise budget.
+- **No `additional usage allowed` policy switch** — the simulator always allows metered usage.
+
+Despite these simplifications, every observed behavior in the simulator (alerts at 75/90/100, hard stops, user-level overrides, GHAS limit-usage) matches the real product.
+:::
+
+## Suggested experiments
+
+1. Create a **bundled AI credits user budget** of `$0.50` on user `mona`, then click **Chat · GPT-5.3-Codex (6×)** five times. Watch the cascade and the user-level hard stop.
+2. Create an **enterprise** stop-usage AI credits budget of `$1`, plus a `$2` user budget on `mona`. Send chat prompts — observe that the enterprise budget blocks first ("lowest headroom" doesn't apply in this simplified sim — both cap, the lower one fires).
+3. Switch the GHAS Code Security budget to **Limit usage** and add committers — confirm the metered spend keeps flowing (this is the GHAS-only "new-enablement-only" semantics; existing repo protection isn't disabled).
+4. Click **Reset scenario** to clear state. Per-scenario state is saved to your browser's local storage.
+
+## Reading time
+
+~15 minutes.
+
+## Coming next
+
+[Chapter 8 · Cost centers](/budgets/cost-centers) — modeling your org structure with cost centers, and the tradeoffs vs organizations.

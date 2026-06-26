@@ -1,0 +1,248 @@
+---
+slug: /labs/lab-d-budgets-as-code
+title: Lab D — Budgets as code (stretch)
+sidebar_label: Lab D · Budgets as code
+description: Provision GitHub UBB budgets from a YAML manifest using the REST API and a scheduled GitHub Actions workflow. Code-only — no simulator. ~30 minutes.
+---
+
+# Lab D — Budgets as code (stretch)
+
+> 🚧 **Stretch lab — code-only walkthrough.** No simulator. Read this if you want to manage budgets the same way you manage Terraform: as files, reviewed by PR, applied by CI.
+
+## Goal
+
+Replace ad-hoc clicks in the GitHub UI with a **YAML manifest** in a Git repo that gets diffed against the live API and applied on a schedule.
+
+## The manifest schema
+
+`budgets.yaml` — uses the **real REST API field names** so the applier is a thin layer over the GitHub docs:
+
+```yaml
+org: octo                         # REST budget endpoints are org-scoped
+budgets:
+  - name: enterprise-ai-monitor   # local alias, not sent to the API
+    budget_amount: 5000           # whole dollars
+    prevent_further_usage: false  # "Monitor only" — alerts but no block
+    budget_scope: organization
+    budget_entity_name: ""
+    budget_type: BundlePricing
+    budget_product_sku: ai_credits
+    budget_alerting:
+      will_alert: true
+      alert_recipients: [admin, finops]
+
+  - name: hardware-actions
+    budget_amount: 3000
+    prevent_further_usage: true   # hard stop
+    budget_scope: cost_center
+    budget_entity_name: hardware  # the cost-center identifier
+    budget_type: ProductPricing
+    budget_product_sku: actions
+    budget_alerting:
+      will_alert: true
+      alert_recipients: [hardware-leads]
+
+  - name: universal-ulb
+    budget_amount: 20
+    prevent_further_usage: true   # required for user-scope budgets
+    budget_scope: multi_user_customer  # universal ULB across all licensed users
+    budget_entity_name: ""
+    budget_type: BundlePricing
+    budget_product_sku: ai_credits
+    budget_alerting:
+      will_alert: false
+      alert_recipients: []
+
+  - name: ghas-code-security-cap
+    budget_amount: 18000
+    prevent_further_usage: true   # for GHAS this maps to "Limit usage"
+    budget_scope: organization
+    budget_entity_name: ""
+    budget_type: SkuPricing
+    budget_product_sku: ghas_code_security  # verify exact SKU id in your env
+    budget_alerting:
+      will_alert: true
+      alert_recipients: [security, finance]
+```
+
+:::info Quirks to know
+Covered in [Appendix A](/reference/appendix-a-rest-quickref):
+
+- For **user-scoped** budgets, also send the `user` field (a GitHub username) and **`budget_entity_name: ""`** — omitting the entity name returns `HTTP 400`.
+- The exact `budget_product_sku` identifiers (`actions_linux`, `ghas_code_security`, etc.) may vary by tenant. Pull `GET /organizations/{org}/settings/billing/budgets` once to inventory live SKUs before authoring the manifest.
+:::
+
+## The applier script
+
+`apply-budgets.ts`:
+
+1. **Reads** `budgets.yaml`.
+2. **Calls** `GET /organizations/{org}/settings/billing/budgets?per_page=100` to list live budgets (paginate if needed).
+3. **Diffs** desired vs live by the local `name` alias — create / update / delete.
+4. **Applies** with `POST` / `PATCH` / `DELETE`, or prints a plan in `--dry-run` mode.
+
+```ts
+// Pseudocode — not a full implementation.
+import * as yaml from 'js-yaml';
+import {readFileSync} from 'node:fs';
+import {Octokit} from '@octokit/rest';
+
+interface DesiredBudget {
+  name: string;                    // local alias used to match across runs
+  budget_amount: number;
+  prevent_further_usage: boolean;
+  budget_scope: 'organization' | 'repository' | 'cost_center' | 'multi_user_customer' | 'user';
+  budget_entity_name: string;
+  budget_type: 'ProductPricing' | 'SkuPricing' | 'BundlePricing';
+  budget_product_sku: string;
+  user?: string;                   // required when budget_scope === 'user'
+  budget_alerting: {will_alert: boolean; alert_recipients: string[]};
+}
+
+interface Manifest {
+  org: string;
+  budgets: DesiredBudget[];
+}
+
+const dryRun = process.argv.includes('--dry-run');
+const manifest = yaml.load(readFileSync('budgets.yaml', 'utf8')) as Manifest;
+const gh = new Octokit({
+  auth: process.env.GH_BUDGETS_PAT,
+  baseUrl: 'https://api.github.com',
+  request: {headers: {'X-GitHub-Api-Version': '2026-03-10'}},
+});
+
+const live = await gh.request(
+  'GET /organizations/{org}/settings/billing/budgets',
+  {org: manifest.org, per_page: 100},
+);
+
+// Match by your local alias — store it as a tag in alert_recipients
+// or your own sidecar file. Real GitHub budgets don't have a "name" field.
+for (const want of manifest.budgets) {
+  const have = live.data.budgets.find((b: any) => /* your-match-logic */ false);
+  if (!have) plan('CREATE', want);
+  else if (drift(want, have)) plan('UPDATE', have.id, want);
+}
+for (const have of live.data.budgets) {
+  if (!manifest.budgets.find((w) => /* same-match-logic */ false)) plan('DELETE', have.id);
+}
+
+if (!dryRun) {
+  for (const action of plannedActions) {
+    switch (action.kind) {
+      case 'CREATE':
+        await gh.request('POST /organizations/{org}/settings/billing/budgets', {
+          org: manifest.org,
+          ...action.budget,
+        });
+        break;
+      case 'UPDATE':
+        await gh.request(
+          'PATCH /organizations/{org}/settings/billing/budgets/{budget_id}',
+          {org: manifest.org, budget_id: action.id, ...action.budget},
+        );
+        break;
+      case 'DELETE':
+        await gh.request(
+          'DELETE /organizations/{org}/settings/billing/budgets/{budget_id}',
+          {org: manifest.org, budget_id: action.id},
+        );
+        break;
+    }
+  }
+}
+```
+
+:::tip Matching budgets across runs
+GitHub's budget records don't carry a free-text **name** field, so your applier needs its own matching strategy. Two patterns that work: (a) store the alias as the first item in `alert_recipients` and ignore it at read time, or (b) keep a sidecar JSON mapping `{alias → budget_id}` next to the YAML.
+:::
+
+:::tip Verify endpoint shapes
+The exact REST endpoint paths and request shapes are verified in [Appendix A · REST quick reference](/reference/appendix-a-rest-quickref). Always confirm against the live docs before quoting URLs to a customer.
+:::
+
+## The workflow
+
+`.github/workflows/apply-budgets.yml`:
+
+```yaml
+name: Apply GitHub UBB budgets
+
+on:
+  push:
+    branches: [main]
+    paths: [budgets.yaml]
+  pull_request:
+    paths: [budgets.yaml]
+  schedule:
+    - cron: '0 6 * * *'    # daily 06:00 UTC drift correction
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm ci
+
+      - name: Plan
+        if: github.event_name == 'pull_request'
+        env:
+          GH_BUDGETS_PAT: ${{ secrets.GH_BUDGETS_PAT }}
+        run: node apply-budgets.js --dry-run | tee plan.txt
+
+      - name: Comment plan on PR
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('node:fs');
+            const body = '```\n' + fs.readFileSync('plan.txt', 'utf8') + '\n```';
+            await github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body,
+            });
+
+      - name: Apply
+        if: github.event_name != 'pull_request'
+        env:
+          GH_BUDGETS_PAT: ${{ secrets.GH_BUDGETS_PAT }}
+        run: node apply-budgets.js
+```
+
+## Why bother
+
+- **Reviewable.** Every change goes through PR review with the planned diff visible inline.
+- **Auditable.** Git history shows when each budget changed and by whom.
+- **Drift-resistant.** The daily schedule re-applies, undoing any UI-only changes.
+- **Repeatable.** The same manifest can target multiple enterprises by parameterizing the workflow matrix.
+
+## Caveats
+
+- **Enterprise-scope budgets** are not creatable via the REST API at the time of writing — only the **organization** budget endpoints are publicly documented. If you need true enterprise-wide budgets, set them in the UI and reconcile from there.
+- **Cost centers** can't be created from the REST API at all. Bootstrap them in the UI first, then reference them by name in `budget_entity_name` for `cost_center`-scoped budgets.
+- **Universal ULB sync** uses `budget_scope: multi_user_customer` — the applier doesn't need to enumerate licensed users.
+- **`X-GitHub-Api-Version: 2026-03-10`** header should be on every call. The `Octokit` request override above shows how to set it once.
+- **The applier needs a fine-grained PAT or GitHub App** with `Organization → Administration` (read+write) permission. Treat that secret like production access; rotate quarterly.
+- **The `budget_entity_name: ""` quirk for user-scoped budgets** is real — omitting it returns `HTTP 400`. Always send the empty string explicitly.
+
+## Reading time
+
+~30 minutes.
+
+## You're done with the labs
+
+From here, pick your next step:
+
+- [Part 4 · Admin track](/admin/day-1-setup) — operational playbooks.
+- [Part 5 · Developer track](/developer/what-devs-see) — what your users will see.
+- [Part 7 · Reference](/reference/appendix-a-rest-quickref) — REST quick-ref, FAQ, legacy migration, full glossary.

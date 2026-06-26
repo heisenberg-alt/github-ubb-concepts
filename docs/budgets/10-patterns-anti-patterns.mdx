@@ -1,0 +1,104 @@
+---
+slug: /budgets/patterns-anti-patterns
+title: Chapter 10 — Budget patterns & anti-patterns
+sidebar_label: 10 · Patterns & anti-patterns
+description: Battle-tested budget layouts that work, plus the overlap pitfall that confuses every new admin.
+---
+
+import BudgetSimulator from '@site/src/components/sim/BudgetSimulator';
+
+# Chapter 10 — Budget patterns & anti-patterns
+
+This chapter is the opinionated cookbook. Each pattern below has a name, a "when to use" line, and a one-paragraph rationale. Steal them.
+
+## Patterns that work
+
+### P1 — Universal user-level + targeted overrides
+
+> Set a **Universal ULB** for every Copilot-licensed user, then add **Individual ULB overrides** for power users.
+
+This protects the average user from accidental overspend (a runaway agent prompt loop) while letting heavy users still ship. The universal default is your safety net; the overrides are explicit decisions.
+
+**Sizing tip**: divide your monthly enterprise spending limit by the number of licensed users, then halve it. That's a good starting universal ULB. Bump by user as feedback comes in.
+
+### P2 — Cost-center budgets for chargeback
+
+> One **cost-center budget per cost center**, sized to that team's monthly forecast. Add the team's tech lead as an alert recipient.
+
+This lets finance answer "who spent what" without re-running queries. Each cost center owns its own number. The enterprise spending limit becomes the safety ceiling, not the everyday cap.
+
+### P3 — Monitor-only enterprise budget for visibility
+
+> A single **monitor-only** enterprise-scope budget sized at your forecasted monthly metered spend.
+
+The point of this budget is not enforcement (your cost-center budgets do that). It's an early-warning signal for finance — when this one hits 75 %, somebody on a downstream team blew their plan and you want to know now, not at month-end.
+
+### P4 — GHAS limit-usage cap
+
+> A **GHAS Code Security** SKU budget at the enterprise scope, set to **Limit usage when budget limit is reached**.
+
+This caps new repo onboarding to GHAS at your committer-count budget without ever silently disabling protection on repos that are already onboarded. Security teams love it because the cap fails closed for *new* spend but not for *existing* security posture.
+
+### P5 — Per-product budget, no SKU budget
+
+> One **product-level budget** per metered product (Actions, Codespaces, GHAS) at the scope you care about — and *do not* add SKU-level budgets at the same scope.
+
+See AP1 below for why the overlap is a trap.
+
+## Anti-patterns to avoid
+
+### AP1 — Overlapping product + SKU budget at the same scope
+
+This is the canonical mistake. The GitHub docs literally call it out: a `$50` *Actions* product budget and a `$100` *Actions Linux 96-core* SKU budget at the same org scope. Every Linux 96-core minute counts toward **both**. The first one to exhaust blocks usage. The second one is dead weight that confuses every alert email.
+
+**The simulator below is pre-loaded with exactly this anti-pattern. Try to break it.**
+
+### AP2 — Budget with no alert recipients
+
+A budget with `Receive budget threshold alerts` on but an empty recipient list looks active in the UI but emails go nowhere. The first thing anyone hears is the 100 % block.
+
+**Fix**: every budget needs at least one human recipient, plus a shared inbox for distribution to your team or to PagerDuty.
+
+### AP3 — Single enterprise hard stop with no per-team budgets
+
+> One enterprise budget, stop-usage on, $X. No cost-center or org budgets.
+
+The first team to burn through credits freezes the whole enterprise. Every other team blames them.
+
+**Fix**: stack cost-center budgets *under* a higher enterprise budget. Each team can run out without blocking siblings.
+
+### AP4 — Per-user AI credit budget the user doesn't know about
+
+A user is suddenly blocked mid-prompt and has no idea why. They file a support ticket. Admin investigates. Time wasted.
+
+**Fix**: communicate the universal ULB *before* you turn it on. Surface it in the developer Usage drawer (Ch 14). Add a tooltip or in-IDE banner explaining the cap.
+
+### AP5 — Enterprise budget set lower than the sum of cost-center budgets
+
+Cost-center budgets total `$500`, enterprise budget is `$300`. Two cost centers hit `$200` each and now the enterprise budget blocks everyone — even cost centers that still have headroom.
+
+**Fix**: enterprise budget ≥ sum of cost-center budgets. Or use cost-center exclusion for groups with separate funding (Ch 8).
+
+## Try it — the overlap anti-pattern
+
+The simulator below is pre-loaded with exactly the documented `$50 Actions` + `$100 Actions Linux 96-core` overlap on the `storefront` org.
+
+<BudgetSimulator scenario="ch10" />
+
+## Suggested experiments
+
+1. Click **Actions · 96-core × 10 min** repeatedly. Each click costs `10 min × $0.384 = $3.84`. Watch **both** budgets fill up at the same time (one going to 100 % faster because of the smaller cap).
+2. Around the 13th click, the **product-level** budget hits its `$50` cap and the next click is blocked. Notice the **SKU budget** is still at `~50 %` and could theoretically allow more spend — but the product budget got there first.
+3. **Delete** the SKU budget (`Actions Linux 96-core`) and observe that nothing about the user experience changes. The product budget alone does all the work.
+4. Recreate the SKU budget at a **higher** cap (`$200`) and rerun. Same outcome — the product budget at `$50` is always the binding constraint. The SKU budget never gets to do anything useful.
+
+## Reading time
+
+~12 minutes.
+
+## Coming next
+
+You've finished **Part 3 · Budgets & cost centers**. From here, pick your track:
+
+- [Part 4 · Admin track](/admin/day-1-setup) — day-1 setup, reporting, FinOps.
+- [Part 5 · Developer track](/developer/what-devs-see) — what developers see and how to work within limits.

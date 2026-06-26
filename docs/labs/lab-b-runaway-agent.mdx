@@ -1,0 +1,44 @@
+---
+slug: /labs/lab-b-runaway-agent
+title: Lab B — Runaway Copilot cloud agent
+sidebar_label: Lab B · Runaway agent
+description: Watch a per-user AI credit budget fire 75 → 90 → 100 and then hard-stop the user mid-prompt — in two clicks. ~20 minutes.
+---
+
+import BudgetSimulator from '@site/src/components/sim/BudgetSimulator';
+import {LabVerifier} from '@site/src/components/sim/LabVerifier';
+
+# Lab B — Runaway Copilot cloud agent
+
+## Scenario
+
+`@morgan` is on **Runaway Inc**'s single `product` org. They have a **`$1.00` per-user AI credits budget** pre-loaded at **`$0.50` spent**. They're about to refactor a payments service using **Claude Opus 4.7 (27×)** prompts — each prompt costs **`$0.27`**.
+
+Your job: watch what happens when Morgan blows through the budget.
+
+## Your tasks
+
+1. **First Opus prompt.** Click **`Chat · Claude Opus 4.7 (27×)`** once. Spend climbs from `$0.50` to `$0.77` (77 %) — the **75 % alert** fires (blue info banner). Request was allowed.
+2. **Second Opus prompt.** Click **`Chat · Claude Opus 4.7 (27×)`** again. The hypothetical spend would be `$1.04` (104 %) — the engine fires the **90 %** and **100 %** alerts, then **blocks the request**. Spend stays at `$0.77` because the blocking event is not charged. You should see:
+   - Warning banner: budget reached 90 %.
+   - Danger banner: budget reached 100 %.
+   - Danger banner: **`Blocked by Per-user AI credits — Copilot chat prompt was not charged.`**
+3. **Read the banner.** Note that the block message names the specific budget. The admin sees the same banner — it's how they know who to talk to.
+4. **(Optional)** Try **`Cloud agent session`** which fires 5 prompts at once. Real runaway agents loop on tool calls + steering comments — this is what that feels like compressed into one click.
+
+<BudgetSimulator scenario="lab-b" />
+
+## Verify
+
+<LabVerifier labId="lab-b" />
+
+## Debrief
+
+- **User-level budgets always hard-stop.** Even though the budget says *Monitor only* in the New Budget form, the engine ignores that for user-level scope.
+- **The blocking event is not charged.** Spend stays exactly where it was before the blocking request. The engineer cannot "burst over" the cap.
+- **Damage is bounded to one user.** Other users in the org are unaffected because the budget is user-scoped.
+- **The danger banner is your only customer-visible signal.** Make sure your real-world alert recipient list includes someone who can raise the budget on short notice.
+
+## Reading time
+
+~20 minutes.

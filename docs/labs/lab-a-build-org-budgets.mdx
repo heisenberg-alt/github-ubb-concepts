@@ -1,0 +1,47 @@
+---
+slug: /labs/lab-a-build-org-budgets
+title: Lab A — Build an org with cost centers & budgets
+sidebar_label: Lab A · Org + budgets builder
+description: Stand up Acme Robotics with two cost centers, three product budgets at different scopes, and a per-user AI credit override. ~30 minutes.
+---
+
+import BudgetSimulator from '@site/src/components/sim/BudgetSimulator';
+import {LabVerifier} from '@site/src/components/sim/LabVerifier';
+
+# Lab A — Build an org with cost centers & budgets
+
+## Scenario
+
+You just joined **Acme Robotics** as the billing admin. The enterprise already has:
+
+- **Two cost centers** — `Hardware` and `Software`
+- **Three orgs** — `firmware` (under Hardware), `mobile-app` and `marketing-site` (both under Software)
+- **Four developers** — `@alex`, `@priya`, `@jordan`, `@sam`
+- **Zero budgets**
+
+Finance wants a clean chargeback split between Hardware and Software, plus a safety net on AI credits.
+
+## Your tasks
+
+1. **Enterprise visibility budget.** Create a **Bundled AI credits** budget at the **Enterprise** scope, **Monitor only**, **`$50`**, with `admin@acme` as a recipient.
+2. **Hardware Actions cap.** Create a **Product-level Actions** budget on the **Hardware** cost center, **Stop usage** enabled, **`$30`**.
+3. **Software Actions cap.** Create a **Product-level Actions** budget on the **Software** cost center, **Stop usage** enabled, **`$50`**.
+4. **Per-user override.** Create a **Bundled AI credits** budget scoped to user **`@alex`**, **`$15`**. The Enforcement dropdown is greyed out — user-level budgets always hard-stop.
+
+After each step, switch to the **Budgets and alerts** tab and confirm your work. Open **Cost centers** to verify the orgs sit under the right CC.
+
+<BudgetSimulator scenario="lab-a" />
+
+## Verify
+
+<LabVerifier labId="lab-a" />
+
+## Debrief
+
+- **Visibility before enforcement.** A monitor-only enterprise budget surfaces problems early without freezing anyone.
+- **Per-cost-center caps** are how you stop one team's runaway CI from blocking sibling teams.
+- **Per-user overrides** are how power users keep working when the universal default is intentionally tight (see [Ch 7 · Budgets 101](/budgets/budgets-101) for the universal-vs-individual distinction).
+
+## Reading time
+
+~30 minutes.
