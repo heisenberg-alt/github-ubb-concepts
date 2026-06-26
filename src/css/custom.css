@@ -82,6 +82,141 @@
 }
 
 /* =====================================================================
+ * Branding — rubber duck mark + heisenberg signature
+ * ===================================================================== */
+
+/* Soften the navbar logo so it sits on any background */
+.navbar__logo img {
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px rgba(31, 35, 40, 0.08);
+}
+[data-theme='dark'] .navbar__logo img {
+  box-shadow: 0 0 0 1px rgba(240, 246, 252, 0.10);
+}
+
+/* Navbar brand title — slightly tighter letter-spacing */
+.navbar__title {
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+
+/* heisenberg signature — used in navbar (small) and footer (slightly larger) */
+.ghu-sig {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.85rem;
+  letter-spacing: 0.02em;
+  color: inherit;
+  opacity: 0.88;
+}
+.ghu-sig__tilde {
+  color: var(--ifm-color-primary);
+  opacity: 0.85;
+  font-weight: 500;
+}
+.ghu-sig__name {
+  font-weight: 600;
+  font-style: italic;
+  color: inherit;
+  text-decoration: none;
+  background-image: linear-gradient(
+    to right,
+    var(--ifm-color-primary) 0%,
+    var(--ifm-color-primary) 100%
+  );
+  background-repeat: no-repeat;
+  background-size: 0 1px;
+  background-position: 0 100%;
+  transition: background-size 180ms ease;
+}
+.ghu-sig__name:hover {
+  background-size: 100% 1px;
+}
+
+/* Navbar variant: smaller, with a thin left divider so it sits next to "GitHub" link */
+.ghu-sig--nav {
+  margin-left: 4px;
+  padding-left: 10px;
+  font-size: 0.78rem;
+  border-left: 1px solid var(--ifm-color-emphasis-300);
+  align-self: center;
+  line-height: 1.6;
+}
+[data-theme='dark'] .ghu-sig--nav {
+  border-left-color: var(--ifm-color-emphasis-400);
+}
+
+/* Hide the nav signature on very narrow screens to avoid wrap */
+@media (max-width: 640px) {
+  .ghu-sig--nav { display: none; }
+}
+
+/* Polished dark footer */
+.footer--dark {
+  background: linear-gradient(180deg, #1f2328 0%, #0d1117 100%);
+  border-top: 1px solid rgba(240, 246, 252, 0.08);
+}
+.footer--dark .footer__logo {
+  margin-bottom: 12px;
+}
+.footer--dark .footer__title {
+  color: #f0f6fc;
+  font-weight: 600;
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.footer--dark .footer__link-item {
+  color: rgba(240, 246, 252, 0.7);
+  font-size: 0.88rem;
+  line-height: 1.9;
+  transition: color 120ms ease;
+}
+.footer--dark .footer__link-item:hover {
+  color: #79c0ff;
+  text-decoration: none;
+}
+.footer--dark .footer__copyright {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(240, 246, 252, 0.08);
+  color: rgba(240, 246, 252, 0.6);
+  font-size: 0.82rem;
+  text-align: left;
+}
+
+/* Two-line footer copyright with disclaimer + signature */
+.ghu-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+.ghu-foot__line {
+  flex: 1 1 360px;
+  color: rgba(240, 246, 252, 0.55);
+}
+.ghu-foot__sig {
+  flex: 0 0 auto;
+  font-style: italic;
+}
+.ghu-foot__sig .ghu-sig {
+  font-size: 0.88rem;
+  opacity: 1;
+  color: rgba(240, 246, 252, 0.85);
+}
+.ghu-foot__sig .ghu-sig__tilde { color: #79c0ff; }
+.ghu-foot__sig .ghu-sig__name {
+  color: #ffd97d;
+  background-image: linear-gradient(to right, #ffd97d 0%, #ffd97d 100%);
+}
+
+/* =====================================================================
  * Tables — polished, GitHub-Primer-inspired
  * ===================================================================== */
 

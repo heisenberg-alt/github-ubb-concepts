@@ -1,5 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
-  <rect width="32" height="32" rx="6" fill="#0969da"/>
-  <path d="M9 22V10h3.5a4 4 0 0 1 4 4 4 4 0 0 1-4 4H11v4H9zm2-6h1.5a2 2 0 1 0 0-4H11v4z" fill="#fff"/>
-  <circle cx="23" cy="22" r="3" fill="#fff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" role="img" aria-label="GitHub UBB Concepts">
+  <title>GitHub UBB Concepts</title>
+  <!-- soft canvas tint so the mark reads on any backdrop -->
+  <rect width="32" height="32" rx="7" fill="#fef9c3"/>
+  <!-- water suggestion: very subtle waveline at the base -->
+  <path d="M3 25 Q8 23 13 25 T23 25 T31 25" stroke="#fde68a" stroke-width="1" fill="none" stroke-linecap="round"/>
+  <!-- duck body -->
+  <ellipse cx="13.5" cy="22" rx="10" ry="6.2" fill="#fbbf24"/>
+  <!-- wing detail -->
+  <path d="M7 21 Q12 17.5 17.5 21.5" stroke="#b45309" stroke-width="1.1" fill="none" stroke-linecap="round" opacity="0.55"/>
+  <!-- duck head -->
+  <circle cx="21" cy="12.5" r="5.6" fill="#fbbf24"/>
+  <!-- beak -->
+  <path d="M25.5 11 L30 12.6 L25.5 14.2 Z" fill="#ea580c"/>
+  <!-- GitHub-blue eye — the subtle brand cue -->
+  <circle cx="22.4" cy="11" r="1.5" fill="#0969da"/>
+  <circle cx="22.85" cy="10.55" r="0.45" fill="#fff"/>
 </svg>
